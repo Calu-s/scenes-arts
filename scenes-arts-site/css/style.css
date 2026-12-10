@@ -408,6 +408,8 @@ table.horaires th { font-family: var(--serif); font-weight: 600; }
 /* ---------- Mobile ---------- */
 @media (max-width: 760px) {
   /* Sans JavaScript, le menu reste affiché (pas de bouton pour l'ouvrir) */
+  /* … et l'en-tête n'est plus fixe : déplié, il couvrirait tout l'écran */
+  html:not(.js) .entete { position: static; }
   .js .menu-bouton { display: inline-block; }
   .navigation { width: 100%; }
   .js .navigation { display: none; }

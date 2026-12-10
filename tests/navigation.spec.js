@@ -51,3 +51,37 @@ test("ancre sous l'en-tête : le titre reste visible", async ({ page }) => {
   const hautTitre = await page.locator("#chant h2").evaluate((e) => e.getBoundingClientRect().top);
   expect(hautTitre).toBeGreaterThan(basEntete);
 });
+
+// Le focus clavier ne doit jamais être caché sous l'en-tête fixe (WCAG 2.4.11),
+// avec et sans JavaScript, sur petit écran.
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`focus visible à 320 px (${javaScriptEnabled ? "avec" : "sans"} JS)`, () => {
+    test.use({ viewport: { width: 320, height: 640 }, javaScriptEnabled });
+
+    test("ancre : le titre n'est pas sous l'en-tête", async ({ page }) => {
+      await page.goto("/activites.html#chant");
+      const basEntete = await page.locator(".entete").evaluate((e) => e.getBoundingClientRect().bottom);
+      const hautTitre = await page.locator("#chant h2").evaluate((e) => e.getBoundingClientRect().top);
+      expect(hautTitre).toBeGreaterThan(basEntete);
+    });
+
+    test("Maj+Tab depuis le bas de page : aucun élément focalisé sous l'en-tête", async ({ page }) => {
+      await page.goto("/index.html");
+      await page.locator(".pied a").last().focus();
+      for (let i = 0; i < 25; i++) {
+        await page.keyboard.press("Shift+Tab");
+        const etat = await page.evaluate(() => {
+          const el = document.activeElement;
+          const entete = document.querySelector(".entete");
+          if (!el || el === document.body || entete.contains(el) || el.classList.contains("skip")) return null;
+          return {
+            element: el.outerHTML.slice(0, 60),
+            haut: el.getBoundingClientRect().top,
+            basEntete: entete.getBoundingClientRect().bottom,
+          };
+        });
+        if (etat) expect(etat.haut, etat.element).toBeGreaterThanOrEqual(etat.basEntete);
+      }
+    });
+  });
+}
