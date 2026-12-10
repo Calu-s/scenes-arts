@@ -9,6 +9,14 @@
   --gris-clair: #e6e6e6;
   --gris: #555555;
   --fond-carte: #f6f6f6;
+  /* Nuances sur fond noir (en-tête, plateau, bar, pied de page) */
+  --noir-profond: #000000;
+  --gris-sur-noir: #dddddd;
+  --gris-attenue: #cccccc;
+  --gris-ferme: #aaaaaa;
+  --separateur-sombre: #333333;
+  --survol-sombre: rgba(255, 255, 255, .08);
+  --ombre: rgba(0, 0, 0, .5);
   --serif: "Fraunces", Georgia, "Times New Roman", serif;
   --sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --largeur: 1100px;
@@ -41,6 +49,13 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
   background: var(--noir); color: var(--blanc); padding: .5rem 1rem;
 }
 .skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+
+/* Utilitaires */
+.sr-only { /* visible uniquement par les lecteurs d'écran */
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.rouge { color: var(--rouge); }
 
 .conteneur {
   width: min(100% - 2.5rem, var(--largeur));
@@ -113,7 +128,7 @@ textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
 .scene .accroche {
   font-size: clamp(1.1rem, 2.4vw, 1.35rem);
   max-width: 44ch;
-  color: #dddddd;
+  color: var(--gris-sur-noir);
   margin: 0 0 2rem;
 }
 
@@ -157,6 +172,7 @@ h3 {
   padding: 1.5rem;
 }
 .carte p { margin: 0 0 1rem; color: var(--gris); }
+.carte .espace-haut { margin-top: 1rem; }
 /* Titres h2 des cartes en grille : même taille que les h3 */
 .grille .carte h2 { font-size: 1.4rem; margin: 0 0 .5rem; }
 .carte a.lien { font-weight: 700; text-decoration: none; }
@@ -196,15 +212,15 @@ h3 {
 }
 .plateau-onglets {
   display: flex; flex-wrap: wrap; gap: .3rem;
-  padding: .6rem; background: #000;
+  padding: .6rem; background: var(--noir-profond);
 }
 .plateau-onglets button {
   font: inherit; font-weight: 700;
-  color: #cccccc; background: transparent;
+  color: var(--gris-attenue); background: transparent;
   border: 0; border-radius: 3px;
   padding: .6rem 1.15rem; cursor: pointer;
 }
-.plateau-onglets button:hover { color: var(--blanc); background: rgba(255,255,255,.08); }
+.plateau-onglets button:hover { color: var(--blanc); background: var(--survol-sombre); }
 .plateau-onglets button[aria-selected="true"] { background: var(--rouge); color: var(--blanc); }
 .plateau-panneau {
   max-width: 40rem;
@@ -214,7 +230,7 @@ h3 {
   color: var(--blanc);
   font-size: clamp(1.7rem, 3.2vw, 2.3rem);
 }
-.plateau-panneau p { color: #dddddd; margin: 0 0 1rem; }
+.plateau-panneau p { color: var(--gris-sur-noir); margin: 0 0 1rem; }
 .plateau-panneau .lien { color: var(--blanc); font-weight: 700; text-decoration: underline; text-decoration-color: var(--rouge); }
 
 /* ---------- Pages intérieures ---------- */
@@ -237,7 +253,7 @@ h3 {
   border-radius: 4px;
 }
 .encadre h2, .encadre h3 { color: var(--blanc); }
-.encadre p { color: #dddddd; }
+.encadre p { color: var(--gris-sur-noir); }
 .encadre a { color: var(--blanc); text-decoration-color: var(--rouge); }
 
 ul.liste { padding-left: 1.2rem; }
@@ -317,17 +333,17 @@ table.horaires th { font-family: var(--serif); font-weight: 600; }
   color: var(--blanc);
 }
 .neon span:last-child { color: var(--rouge); }
-.bar-horaires { margin: 1.2rem 0 1.4rem; color: #dddddd; font-size: 1.15rem; }
+.bar-horaires { margin: 1.2rem 0 1.4rem; color: var(--gris-sur-noir); font-size: 1.15rem; }
 .panneau-ouvert {
   display: inline-flex; align-items: center; gap: .6rem;
   padding: .45rem 1.1rem;
   border: 2px solid currentColor; border-radius: 8px;
   font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-  color: #aaaaaa;
+  color: var(--gris-ferme);
 }
 .panneau-ouvert.ouvert { color: var(--blanc); background: var(--rouge); border-color: var(--rouge); }
 .panneau-ouvert.ferme { color: var(--blanc); }
-.bar-statut { margin: .9rem 0 0; color: #dddddd; font-variant-numeric: tabular-nums; }
+.bar-statut { margin: .9rem 0 0; color: var(--gris-sur-noir); font-variant-numeric: tabular-nums; }
 
 /* Carte à jouer (se retourne au clic) */
 .evenement { display: grid; gap: 2.5rem; grid-template-columns: 1.4fr 1fr; align-items: center; }
@@ -347,8 +363,11 @@ table.horaires th { font-family: var(--serif); font-weight: 600; }
 .carte-jeu-dos, .carte-jeu-face {
   position: absolute; inset: 0;
   border-radius: 14px;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  box-shadow: 0 12px 30px -16px rgba(0,0,0,.5);
+  backface-visibility: hidden;
+  /* Préfixe gardé pour Safari iOS < 15.4 (carte à jouer) */
+  /* stylelint-disable-next-line property-no-vendor-prefix */
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 12px 30px -16px var(--ombre);
 }
 .carte-jeu-dos {
   display: grid; place-items: center;
@@ -379,7 +398,7 @@ table.horaires th { font-family: var(--serif); font-weight: 600; }
 
 /* ---------- Pied de page ---------- */
 .pied {
-  background: var(--noir); color: #cccccc;
+  background: var(--noir); color: var(--gris-attenue);
   padding: 2.5rem 0; margin-top: 3rem; font-size: .95rem;
   border-top: 3px solid var(--rouge);
 }
@@ -394,7 +413,7 @@ table.horaires th { font-family: var(--serif); font-weight: 600; }
   .js .navigation { display: none; }
   .js .navigation.ouvert { display: block; }
   .navigation ul { flex-direction: column; gap: 0; padding-top: .5rem; }
-  .navigation a { display: block; padding: .7rem 0; border-bottom: 1px solid #333333; }
+  .navigation a { display: block; padding: .7rem 0; border-bottom: 1px solid var(--separateur-sombre); }
   .entete .conteneur { flex-wrap: wrap; }
   .rideau { width: 3%; }
 }

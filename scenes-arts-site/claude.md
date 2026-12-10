@@ -19,6 +19,10 @@ Ne jamais coder une couleur en dur : utiliser la variable.
 - --rouge-fonce : #9e0c24 (survol des boutons, rideaux)
 - --gris-clair : #e6e6e6 (séparateurs, bordures)
 - --gris : #555555 (texte secondaire)
+- Nuances sur fond noir : --noir-profond #000000, --gris-sur-noir #dddddd,
+  --gris-attenue #cccccc, --gris-ferme #aaaaaa, --separateur-sombre #333333,
+  --survol-sombre rgba(255, 255, 255, .08), --ombre rgba(0, 0, 0, .5)
+- Vérification automatique : `npm run lint:couleurs`
 - --fond-carte : #f6f6f6 (fond des cartes)
 
 ## Règles de développement

@@ -1,0 +1,23 @@
+{
+  "name": "scenes-arts-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site de l'association Scènes Arts",
+  "type": "module",
+  "scripts": {
+    "serve": "http-server scenes-arts-site -p 8765 -c-1 --silent",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:couleurs",
+    "lint:html": "html-validate \"scenes-arts-site/**/*.html\"",
+    "lint:css": "stylelint \"scenes-arts-site/**/*.css\"",
+    "lint:couleurs": "node scripts/verifier-couleurs.mjs",
+    "format": "prettier --write \"scenes-arts-site/**/*.{html,css,js}\" \"tests/**/*.js\" \"scripts/**/*.mjs\"",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "html-validate": "^11.28.0",
+    "http-server": "^14.1.1",
+    "prettier": "^3.10.2",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0"
+  }
+}
