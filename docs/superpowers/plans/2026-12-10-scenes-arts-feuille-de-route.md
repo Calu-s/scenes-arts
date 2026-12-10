@@ -33,6 +33,7 @@
 | D6 | Compte HelloAsso | Création par un·e responsable de l'association | **À créer** (gratuit) : formules d'adhésion et billetteries à paramétrer |
 | D7 | Service de lettre d'information | Brevo · Mailchimp · Buttondown | **Brevo** (entreprise française, offre gratuite, données en Europe) |
 | D8 | Hébergement des vidéos | YouTube (mode sans cookie) · Vimeo · PeerTube | **YouTube sans cookie derrière une façade** (rien n'est chargé avant le clic) |
+| D9 | Compte Supabase (espace adhérents, Phase 11) | Création par un·e responsable, région UE (Paris ou Francfort) | **À créer** (gratuit) au début de la Phase 11 ; contrat de traitement des données (DPA) à accepter |
 
 ## Points de vigilance (Review Focus)
 
@@ -435,6 +436,115 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 
 ---
 
+## Phase 11 — Espace adhérents et administration (V3)
+
+**Spécification :** `docs/superpowers/specs/2026-12-10-espace-adherents-design.md` (validée le 2026-12-10). Elle fait foi : schéma de données (§6), droits d'accès (§7), parcours (§8), RGPD (§9) et décisions (§13).
+
+**Architecture :** Supabase (région UE : comptes, PostgreSQL, règles d'accès RLS, fonctions serveur) + site Eleventy sur Netlify. Le site public reste statique ; `/espace/` et `/admin/` utilisent `supabase-js`.
+
+**Prérequis :** Phases 2 (Eleventy), 7 (événements), 8 (mise en ligne) et 10.2 (HelloAsso) terminées ; décision D9.
+
+**Avant de commencer :** cette phase est découpée ici en tâches ; chaque tâche recevra un plan détaillé (étapes RED/GREEN) au moment de la commencer, car l'état du projet aura changé d'ici là.
+
+**Points de vigilance de la phase :**
+1. **Deux personnes prennent la dernière place en même temps** → une seule est `confirmee` ou `en_attente_paiement`, l'autre passe en `liste_attente` (Tâche 11.2).
+2. **HelloAsso envoie deux fois la même notification** → une seule inscription créée (`helloasso_commande_id` + participant uniques) (Tâche 11.7).
+3. **Adhérent dont la saison est échue qui ouvre directement l'adresse d'une information réservée** → refus par la base, pas seulement par la page (Tâche 11.2).
+4. **Notification HelloAsso falsifiée** (envoyée par quelqu'un d'autre) → rejetée car la commande est revérifiée auprès de l'API HelloAsso (Tâche 11.7).
+5. **Même e-mail inscrit deux fois au même stage** (une fois en ligne, une fois en main propre) → refus de la seconde, message clair (Tâche 11.2).
+
+### Tâche 11.1 : Projet Supabase, schéma et tests de base de données
+
+**Fichiers :** `supabase/config.toml`, `supabase/migrations/*.sql`, `supabase/tests/*.sql` (pgTAP), `.github/workflows/qualite.yml` (job `base-de-donnees`), `README.md`
+
+**Interfaces :**
+- Produit les tables `profils`, `evenements`, `inscriptions`, `paiements_a_rattacher` (champs du §6 de la spécification) et les types énumérés `role_profil`, `type_evenement`, `mode_inscription`, `statut_inscription`, `mode_paiement`.
+- Produit la commande `npm run test:bdd` (= `supabase test db`).
+
+- [ ] Créer le projet Supabase en **région UE** (D9), désactiver la création de compte libre, brancher le SMTP Brevo.
+- [ ] Tests pgTAP qui échouent : les 4 tables existent avec leurs colonnes ; une inscription sans `profil_id` **et** sans `email` est refusée ; statut hors liste refusé.
+- [ ] Migrations jusqu'au vert ; job CI qui lance `supabase start` puis `supabase test db`.
+- [ ] Commit `feat(bdd): schéma Supabase et tests pgTAP`.
+
+### Tâche 11.2 : Règles d'accès et gestion des places
+
+**Fichiers :** `supabase/migrations/*_rls.sql`, `supabase/tests/rls_*.sql`
+
+**Interfaces :**
+- `est_adherent_actif(profil uuid) returns boolean` : vrai si `saison_adhesion` couvre aujourd'hui (saison du 1er septembre au 31 août).
+- `est_responsable() returns boolean`.
+- `places_restantes(evenement uuid) returns integer` : `places` − inscriptions `confirmee` − `en_attente_paiement`.
+- `inscrire(evenement uuid, …) returns statut_inscription` : choisit `en_attente_paiement` ou `liste_attente` **sous verrou** (pas de surréservation).
+
+- [ ] Tests qui échouent, **un test « autorisé » et un test « refusé » pour chaque ligne du tableau §7**, plus : vigilance 1 (deux inscriptions simultanées sur la dernière place), 3 (saison échue au 1er septembre), 5 (même e-mail deux fois).
+- [ ] Écrire les politiques RLS et les fonctions jusqu'au vert.
+- [ ] Commit `feat(bdd): règles d'accès et gestion des places`.
+
+### Tâche 11.3 : Comptes, connexion et « Mon espace »
+
+**Fichiers :** `supabase/functions/inviter-adherent/`, `src/espace/*.njk`, `src/js/espace.js`, `tests/espace.spec.js`
+
+- [ ] Tests qui échouent (Playwright contre la base locale) : un responsable invite un adhérent → e-mail reçu (boîte de test locale Inbucket) → choix du mot de passe → connexion ; « Mot de passe oublié » ; un adhérent ne peut pas appeler `inviter-adherent` (403) ; « Mon espace » liste ses inscriptions et seulement les siennes ; sans JavaScript, message `<noscript>` clair ; axe sans violation.
+- [ ] Implémenter ; double vérification (TOTP) **obligatoire** pour le rôle `responsable` ; CSP mise à jour (domaine Supabase uniquement).
+- [ ] Commit `feat: comptes adhérents et Mon espace`.
+
+### Tâche 11.4 : Admin des événements et publication
+
+**Fichiers :** `src/admin/*.njk`, `src/js/admin.js`, `supabase/functions/publier/`, `src/_data/evenements.js` (remplace `evenements.json`), tâche planifiée nocturne, `tests/admin.spec.js`
+
+**Interfaces :**
+- `src/_data/evenements.js` renvoie, à la construction, le **même format** que `evenements.json` (Tâche 7.1) : Agenda, `.ics` et JSON-LD ne changent pas.
+
+- [ ] Tests qui échouent : un responsable crée un événement avec `public_le` futur → invisible du public, visible des adhérents actifs ; « Publier » déclenche le *build hook* Netlify (appel simulé) ; un adhérent n'accède pas à `/admin/` ; formulaire d'événement accessible (axe, clavier).
+- [ ] Implémenter ; reconstruction nocturne (rend publiques les informations arrivées à date et empêche la mise en pause de Supabase gratuit).
+- [ ] Commit `feat(admin): événements et publication`.
+
+### Tâche 11.5 : Inscriptions des adhérents
+
+**Fichiers :** `src/js/espace.js`, `src/js/admin.js`, `supabase/functions/notifier/`, tâche planifiée d'expiration, `tests/inscriptions.spec.js`
+
+- [ ] Tests qui échouent :
+  - **atelier** : demande avec message → `demande` (possible même si la saison est échue, §13) ; Accepter → `acceptee` + e-mail ; Accepter impossible quand l'atelier est complet ;
+  - **stage** : « M'inscrire » → `en_attente_paiement` ; « Paiement reçu » → `confirmee` ; complet → `liste_attente` ; **au 8e jour** sans paiement → `annulee` et la première personne en attente passe en `en_attente_paiement` avec e-mail ; un responsable peut prolonger ;
+  - **chant / éloquence** : « Demander un cours » + disponibilités → e-mail à `contact_intervenant` ; « Traitée » par un responsable.
+- [ ] Implémenter.
+- [ ] Commit `feat: inscriptions des adhérents (atelier, stages, cours)`.
+
+### Tâche 11.6 : Inscription aux stages sans compte
+
+**Fichiers :** `supabase/functions/inscription-publique/`, formulaire sur la page de chaque stage, `tests/inscription-publique.spec.js`
+
+- [ ] Tests qui échouent : formulaire public valide → e-mail avec lien de confirmation → clic → `en_attente_paiement` ; lien non cliqué en 48 h → inscription supprimée ; champ piège rempli → rejet silencieux ; plus de 5 envois par heure depuis la même adresse IP → refus ; données invalides refusées **côté serveur** même si la page est contournée ; sans JavaScript, le formulaire fonctionne (envoi classique).
+- [ ] Implémenter.
+- [ ] Commit `feat: inscription publique aux stages`.
+
+### Tâche 11.7 : Notifications HelloAsso
+
+**Fichiers :** `supabase/functions/helloasso-notification/`, `supabase/functions/helloasso-notification/exemples/*.json`, tests de la fonction
+
+**Interfaces :**
+- Consomme : le champ `helloasso_url` de `evenements` (Tâche 11.4) pour relier un formulaire HelloAsso à un événement ; `inscrire()` (Tâche 11.2).
+
+- [ ] Tests qui échouent (exemples de notifications de la documentation HelloAsso) :
+  - commande d'adhésion → profil créé ou saison prolongée + invitation ;
+  - commande de stage à **2 participants** → 2 inscriptions `confirmee`, rattachées à un compte quand l'e-mail du participant correspond ;
+  - stage déjà complet → `liste_attente` + alerte e-mail aux responsables ;
+  - vigilance 2 (notification reçue deux fois) et 4 (notification falsifiée : la vérification auprès de l'API HelloAsso échoue → rien n'est enregistré) ;
+  - formulaire inconnu → `paiements_a_rattacher`.
+- [ ] Implémenter ; secrets HelloAsso (`client_id`, `client_secret`) **uniquement** dans les secrets Supabase.
+- [ ] Test réel en mode test (sandbox) HelloAsso. Commit `feat: inscriptions automatiques depuis HelloAsso`.
+
+### Tâche 11.8 : RGPD et guide des responsables
+
+**Fichiers :** `src/espace/mes-donnees.njk`, file « Demandes RGPD » dans `/admin/`, tâche planifiée de conservation, `confidentialite` (mise à jour), `docs/guide-admin.md`, `tests/rgpd.spec.js`
+
+- [ ] Tests qui échouent : « Télécharger mes données » renvoie un fichier JSON avec son profil et **ses** inscriptions uniquement ; « Supprimer mon compte » crée une demande dans la file admin ; confirmation par un responsable → compte supprimé, inscriptions **anonymisées** (nom et e-mail effacés, montant et date gardés) ; compte sans adhésion depuis **3 ans** → anonymisé par la tâche planifiée.
+- [ ] Implémenter ; mettre à jour la politique de confidentialité (Supabase et Brevo comme sous-traitants, durées) et le registre des traitements.
+- [ ] `docs/guide-admin.md` : inviter un adhérent, publier un événement, valider une demande, marquer un paiement, traiter une demande RGPD, réinitialiser la double vérification d'un autre responsable.
+- [ ] Revue de sécurité de toute la phase (skill `security-review`) avant la mise en ligne. Commit `feat: RGPD de l'espace adhérents et guide admin`.
+
+---
+
 ## Idées proposées
 
 | Idée | Statut |
@@ -465,3 +575,4 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 | 10.1 Lettre d'information | 8, D7 | ½ séance |
 | 10.2 HelloAsso | 7, 8, D6 | 1 séance |
 | 10.3 Galerie | 3.4, 8, D8 + photos et vidéos | 1 à 2 séances |
+| 11 Espace adhérents et admin (V3) | 2, 7, 8, 10.2, D9 | 6 à 8 séances |
