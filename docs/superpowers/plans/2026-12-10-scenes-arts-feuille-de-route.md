@@ -10,6 +10,10 @@
 
 **Spécification :** `scenes-arts-site/claude.md` + audit d'accessibilité du 2026-12-10 (commit `1e11c0c`).
 
+## Comment lire ce plan
+
+Les **numéros de phase** sont des identifiants stables : ils ne donnent pas l'ordre de travail. L'ordre est fixé par les **jalons V1 → V3** (section « Jalons » en fin de document) : le site est **mis en ligne dès la V1**, puis amélioré en continu ; chaque changement fusionné dans `main` part en ligne automatiquement.
+
 ## Contraintes globales
 
 - Couleurs : uniquement les variables de `:root` (`--blanc #ffffff`, `--noir #111111`, `--rouge #c8102e`, `--rouge-fonce #9e0c24`, `--gris-clair #e6e6e6`, `--gris #555555`, `--fond-carte #f6f6f6`). Aucune couleur en dur ailleurs.
@@ -19,7 +23,8 @@
 - Animations : discrètes, 500 ms maximum, déclarées uniquement sous `prefers-reduced-motion: no-preference` ; aucun contenu caché quand JavaScript est absent. Pas de rideau qui s'ouvre à l'accueil.
 - Sécurité : aucun secret dans le dépôt ; validation des données côté serveur ; formulaires protégés.
 - Ne supprimer aucune fonctionnalité existante sans accord ; demander confirmation avant tout changement de structure ou de sécurité.
-- Une branche par tâche, fusion dans `main` uniquement si la CI est verte.
+- Une branche par tâche, fusion dans `main` uniquement si la CI est verte ; après la V1, chaque fusion est mise en ligne automatiquement (aperçu en ligne pour chaque Pull Request).
+- Tous les comptes du projet (domaine, GitHub, Netlify, HelloAsso, Brevo, Supabase) sont créés avec l'adresse de l'association et ont **au moins deux administrateurs** (Tâche 8.3).
 
 ## Décisions à prendre avant de commencer
 
@@ -28,12 +33,14 @@
 | D1 | Hébergement | GitHub Pages · Netlify · hébergeur avec PHP (OVH, o2switch) | **Netlify** (gratuit, HTTPS, formulaires intégrés, en-têtes de sécurité) |
 | D2 | Envoi du formulaire de contact | Netlify Forms · Formspree · script PHP maison | Suit D1 : **Netlify Forms** (pas de serveur à maintenir) |
 | D3 | Supprimer la duplication en-tête/pied (6 copies) | Eleventy · garder du HTML pur | **Eleventy** : sorties HTML identiques, zéro JS ajouté côté visiteur |
-| D4 | Nom de domaine | ex. `scenes-arts.fr` | À réserver par l'association (~10 €/an) |
+| D4 | Nom de domaine **et adresse e-mail** | ex. `scenes-arts.fr` + `contact@scenes-arts.fr` | À réserver par l'association (~10 €/an) ; e-mail chez le registraire ou un hébergeur de messagerie (Tâche 8.3) |
 | D5 | Contenus manquants (12 « à compléter ») | — | Fiche à remplir par l'association (Tâche 1.2) |
 | D6 | Compte HelloAsso | Création par un·e responsable de l'association | **À créer** (gratuit) : formules d'adhésion et billetteries à paramétrer |
 | D7 | Service de lettre d'information | Brevo · Mailchimp · Buttondown | **Brevo** (entreprise française, offre gratuite, données en Europe) |
 | D8 | Hébergement des vidéos | YouTube (mode sans cookie) · Vimeo · PeerTube | **YouTube sans cookie derrière une façade** (rien n'est chargé avant le clic) |
 | D9 | Compte Supabase (espace adhérents, Phase 11) | Création par un·e responsable, région UE (Paris ou Francfort) | **À créer** (gratuit) au début de la Phase 11 ; contrat de traitement des données (DPA) à accepter |
+| D10 | Contenus que l'association modifie elle-même (textes, tarifs, horaires) | Passer par un·e développeur·se · outil d'édition en ligne (Decap CMS) après Eleventy | **À décider tôt** : si oui, Tâche 2.2 |
+| D11 | Mesure d'audience | Aucune · Plausible (payant, ~9 €/mois) · GoatCounter (gratuit pour les associations) | **GoatCounter** : sans cookie, donc sans bandeau |
 
 ## Points de vigilance (Review Focus)
 
@@ -45,7 +52,9 @@
 
 ---
 
-## Phase 0 — Fondations professionnelles ✅ terminée le 2026-12-10 (commit `5de1009`)
+## Phase 0 — Fondations professionnelles
+
+Tâches 0.1 à 0.3 ✅ terminées le 2026-12-10 (commit `5de1009`) · 0.4 : workflow écrit, dépôt GitHub à créer · 0.5 et 0.6 : à faire.
 
 ### Tâche 0.1 : Normaliser le dépôt
 
@@ -105,6 +114,23 @@
 - [ ] **Étape 3 :** protéger `main` : fusion par Pull Request uniquement, CI obligatoire.
 - [ ] **Étape 4 :** ouvrir une PR de test → attendu : coche verte.
 
+### Tâche 0.5 : Qualité continue
+
+**Fichiers :** `playwright.config.js`, `.github/workflows/qualite.yml`, `.github/dependabot.yml`, `lighthouserc.json`, `package.json`
+
+- [ ] **Étape 1 : Safari.** Ajouter le projet Playwright `iphone` (`devices["iPhone 13"]`, moteur WebKit) qui lance `accessibilite.spec.js`, `navigation.spec.js` et `formulaire.spec.js`. `npx playwright install webkit` ; en CI `--with-deps chromium webkit`. Attendu : tout passe aussi sur WebKit (corriger sinon).
+- [ ] **Étape 2 : performance à chaque changement.** `@lhci/cli` avec `lighthouserc.json` : toutes les pages de `PAGES`, seuils **Performance ≥ 0,9**, **Accessibilité = 1**, **Bonnes pratiques ≥ 0,9**, **SEO ≥ 0,9** ; script `npm run lighthouse` ; étape ajoutée à la CI.
+- [ ] **Étape 3 : mise en forme vérifiée.** Script `format:verifier` (`prettier --check`) ajouté à `lint` ; passer `npm run format` une fois sur tout le code (commit séparé, sans autre changement).
+- [ ] **Étape 4 : dépendances à jour.** `.github/dependabot.yml` : npm et GitHub Actions, une fois par mois, regroupées en une seule Pull Request.
+- [ ] **Étape 5 :** `npm run lint && npm test` → passe. Commit `ci: Safari, Lighthouse, Prettier et Dependabot`.
+
+### Tâche 0.6 : Suivi du projet
+
+- [ ] **Étape 1 :** créer sur GitHub les jalons **V1**, **V1.x**, **V2**, **V3** et un ticket par tâche de ce plan (titre = « Tâche N.N : … », lien vers la section).
+- [ ] **Étape 2 :** tableau de projet GitHub (À faire · En cours · En revue · Terminé) partagé avec l'association.
+- [ ] **Étape 3 :** `CHANGELOG.md` (une entrée par version mise en ligne, en langage simple) et numéro de version dans `package.json` (V1 = `1.0.0`).
+- [ ] **Étape 4 :** modèle de Pull Request (`.github/pull_request_template.md`) : ce qui change, captures avant/après, cases « tests passent », « testé sur mobile », « claude.md respecté ».
+
 ---
 
 ## Phase 1 — Finitions accessibilité et contenu
@@ -129,6 +155,18 @@
 - [ ] **Étape 3 :** intégrer les contenus fournis par l'association ; images en `.webp`, avec `width`/`height` et un `alt` qui décrit ce que l'image apporte.
 - [ ] **Étape 4 :** `npm test` → tout passe. Commit `content: contenus réels`.
 
+### Tâche 1.3 : Formulaire de contact sans fuite de données
+
+Aujourd'hui, sans JavaScript, le formulaire s'envoie en `GET` : nom, e-mail et message apparaissent **dans l'adresse de la page** (historique, journaux du serveur). Avec JavaScript, il affiche « Merci » alors que rien n'est envoyé. Les deux doivent être réglés **avant toute mise en ligne**.
+
+**Fichiers :** `contact.html`, `js/main.js`, `tests/formulaire.spec.js`
+
+- [ ] **Étape 1 : tests qui échouent** :
+  - `sans JS, aucune donnée dans l'adresse` (`javaScriptEnabled: false`) : remplir et envoyer → l'URL de la page obtenue ne contient ni `nom=`, ni `email=`, ni `message=` ;
+  - le formulaire a `method="post"`.
+- [ ] **Étape 2 :** `method="post"` sur le formulaire. Tant que la Tâche 6.1 n'est pas faite : afficher au-dessus du formulaire « Le formulaire sera bientôt actif. En attendant, écrivez-nous à `contact@…` » et désactiver l'envoi (le « Merci » trompeur disparaît).
+- [ ] **Étape 3 :** `npm test` → passe. Commit `fix(rgpd): formulaire de contact sans données dans l'adresse`.
+
 ---
 
 ## Phase 2 — Factorisation (si D3 = Eleventy)
@@ -149,6 +187,17 @@
 - [ ] **Étape 2 :** `npm test` contre `_site/` → tout passe.
 - [ ] **Étape 3 :** mettre à jour `README.md`, `claude.md` (nouvelle structure) et la CI (`npm run build` avant les tests).
 - [ ] **Étape 4 :** commit `refactor: gabarits Eleventy pour l'en-tête et le pied de page`.
+
+### Tâche 2.2 : Contenus modifiables par l'association (si D10)
+
+**Fichiers :** `src/admin-contenus/config.yml` (Decap CMS), `src/_data/*.json` (textes, tarifs, horaires), `docs/guide-mise-a-jour.md`
+
+- [ ] **Étape 1 :** sortir les contenus choisis en D10 dans des fichiers de données (`tarifs.json`, `horaires.json`, textes d'accueil) ; captures de référence inchangées.
+- [ ] **Étape 2 :** Decap CMS à l'adresse `/admin-contenus/`, connexion par compte GitHub ou Netlify Identity ; chaque modification crée une Pull Request (relue, testée par la CI, puis publiée).
+- [ ] **Étape 3 :** test : la page `/admin-contenus/` n'est pas indexée (`noindex`) et exige une connexion ; `npm test` → passe.
+- [ ] **Étape 4 :** `docs/guide-mise-a-jour.md` avec captures d'écran ; essai par un membre non technique. Commit `feat: édition des contenus par l'association`.
+
+À partir de la Phase 11, les **événements** passent dans l'admin de l'espace adhérents ; Decap CMS reste pour les textes.
 
 ---
 
@@ -357,7 +406,7 @@ Aucune carte interactive chargée depuis un autre site : pas de traceur, pas de 
 
 ---
 
-## Phase 8 — Mise en ligne
+## Phase 8 — Mise en ligne (V1) et exploitation
 
 ### Tâche 8.1 : Déploiement (selon D1)
 
@@ -365,6 +414,22 @@ Aucune carte interactive chargée depuis un autre site : pas de traceur, pas de 
 - [ ] **Étape 2 :** domaine (D4) et HTTPS.
 - [ ] **Étape 3 :** en-têtes de sécurité : `Content-Security-Policy: default-src 'self'` (+ le service de formulaire), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`. Le script inline `document.documentElement.classList.add("js")` doit être autorisé par une empreinte (`sha256-…`) ou déplacé. Type `text/calendar; charset=utf-8` pour les fichiers `/agenda/*.ics` (Tâche 7.3).
 - [ ] **Étape 4 :** Lighthouse sur chaque page : **≥ 90** en Performance, **100** en Accessibilité, Bonnes pratiques et SEO.
+
+### Tâche 8.3 : Comptes, accès, domaine et e-mails
+
+**Fichiers :** `docs/comptes-et-acces.md` (**aucun mot de passe** dedans)
+
+- [ ] **Étape 1 :** adresse de l'association (ex. `contact@scenes-arts.fr`, D4) ; **tous** les comptes du projet créés avec elle ; **au moins deux administrateurs** par compte ; gestionnaire de mots de passe partagé (Bitwarden, offre associations) ; double vérification activée partout où c'est possible.
+- [ ] **Étape 2 :** `docs/comptes-et-acces.md` : pour chaque service, à quoi il sert, qui est administrateur, où est le mot de passe (nom de l'entrée dans le gestionnaire), coût, date de renouvellement (domaine).
+- [ ] **Étape 3 :** enregistrements DNS **SPF**, **DKIM** et **DMARC** pour le domaine (Brevo, Netlify Forms, Supabase Auth). Vérification : un e-mail de test obtient **10/10** sur mail-tester.com et arrive en boîte de réception chez Gmail, Outlook et Orange.
+- [ ] **Étape 4 :** renouvellement automatique du domaine activé ; rappel dans l'agenda de l'association.
+
+### Tâche 8.4 : Surveillance et mesure d'audience (selon D11)
+
+- [ ] **Étape 1 :** surveillance de disponibilité (UptimeRobot, gratuit) sur l'accueil et la page contact ; alerte par e-mail aux deux administrateurs.
+- [ ] **Étape 2 :** mesure d'audience sans cookie (D11) : script ajouté au gabarit, autorisé dans la CSP ; test `aucun cookie déposé` (Playwright : `context.cookies()` vide après visite de chaque page).
+- [ ] **Étape 3 :** objectifs suivis chaque mois et notés dans `docs/indicateurs.md` : visites, messages de contact, clics « Ajouter à mon agenda », demandes pour l'atelier, inscriptions aux stages (à partir des V2 et V3).
+- [ ] **Étape 4 :** mentionner la mesure d'audience dans la politique de confidentialité. Commit `feat: surveillance et mesure d'audience sans cookie`.
 
 ### Tâche 8.2 : Recette avant lancement
 
@@ -381,7 +446,9 @@ Aucune carte interactive chargée depuis un autre site : pas de traceur, pas de 
 
 - Méthode de travail : une branche par changement → Pull Request → CI verte → fusion → déploiement automatique.
 - `docs/guide-mise-a-jour.md` : comment un membre de l'association modifie une soirée, un horaire ou un texte, sans connaissances techniques.
-- Mise à jour des dépendances de développement une fois par trimestre (`npm outdated`).
+- Dépendances : relire et fusionner chaque mois la Pull Request Dependabot (Tâche 0.5).
+- Chaque mise en ligne notable : une entrée dans `CHANGELOG.md` (Tâche 0.6).
+- Une fois par an : vérifier `docs/comptes-et-acces.md` (administrateurs toujours présents dans l'association), tester une restauration de sauvegarde (Tâche 11.9).
 - Re-audit d'accessibilité et Lighthouse à chaque nouvelle page.
 
 ---
@@ -442,7 +509,7 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 
 **Architecture :** Supabase (région UE : comptes, PostgreSQL, règles d'accès RLS, fonctions serveur) + site Eleventy sur Netlify. Le site public reste statique ; `/espace/` et `/admin/` utilisent `supabase-js`.
 
-**Prérequis :** Phases 2 (Eleventy), 7 (événements), 8 (mise en ligne) et 10.2 (HelloAsso) terminées ; décision D9.
+**Prérequis :** Phases 2 (Eleventy), 7 (événements), 8 (mise en ligne) et 10.2 (HelloAsso) terminées ; décision D9 ; **complément de la spécification sur les mineurs (§14) validé par l'association**.
 
 **Avant de commencer :** cette phase est découpée ici en tâches ; chaque tâche recevra un plan détaillé (étapes RED/GREEN) au moment de la commencer, car l'état du projet aura changé d'ici là.
 
@@ -452,6 +519,8 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 3. **Adhérent dont la saison est échue qui ouvre directement l'adresse d'une information réservée** → refus par la base, pas seulement par la page (Tâche 11.2).
 4. **Notification HelloAsso falsifiée** (envoyée par quelqu'un d'autre) → rejetée car la commande est revérifiée auprès de l'API HelloAsso (Tâche 11.7).
 5. **Même e-mail inscrit deux fois au même stage** (une fois en ligne, une fois en main propre) → refus de la seconde, message clair (Tâche 11.2).
+6. **Participant mineur inscrit sans responsable légal** → inscription refusée (Tâche 11.9).
+7. **Test lancé par erreur sur les vraies données** → impossible : les tests ne connaissent que le projet Supabase d'essai (Tâche 11.9).
 
 ### Tâche 11.1 : Projet Supabase, schéma et tests de base de données
 
@@ -543,6 +612,22 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 - [ ] `docs/guide-admin.md` : inviter un adhérent, publier un événement, valider une demande, marquer un paiement, traiter une demande RGPD, réinitialiser la double vérification d'un autre responsable.
 - [ ] Revue de sécurité de toute la phase (skill `security-review`) avant la mise en ligne. Commit `feat: RGPD de l'espace adhérents et guide admin`.
 
+### Tâche 11.9 : Mineurs, sauvegardes et environnements
+
+**Fichiers :** `supabase/migrations/*_mineurs.sql`, formulaires d'inscription, `.github/workflows/sauvegarde.yml`, `docs/guide-admin.md`
+
+**Mineurs** (spécification §14) :
+- [ ] **Tests qui échouent** : un participant né il y a moins de 18 ans exige `responsable_legal_nom`, `responsable_legal_email` et `responsable_legal_telephone`, sinon refus (côté base) ; la case « autorisation de photographier et de publier l'image » est **décochée par défaut** et enregistrée séparément ; les e-mails concernant un mineur partent au responsable légal ; la galerie (Tâche 10.3) ne montre pas un mineur sans autorisation enregistrée.
+- [ ] Implémenter.
+
+**Sauvegardes :**
+- [ ] `sauvegarde.yml` : chaque semaine, `pg_dump` du projet Supabase de production, **chiffré** (clé dans les secrets GitHub), conservé 12 semaines dans un stockage de l'association.
+- [ ] **Test de restauration** : restaurer la dernière sauvegarde dans le projet d'essai et vérifier le nombre de profils et d'inscriptions ; procédure écrite dans `docs/guide-admin.md` ; à refaire une fois par an (Phase 9).
+
+**Environnements :**
+- [ ] Deux projets Supabase : **essai** (aperçus des Pull Requests, tests) et **production** (site en ligne). Les clés de production n'existent que dans les réglages Netlify de `main` et dans les secrets Supabase de production.
+- [ ] Commit `feat: mineurs, sauvegardes chiffrées et environnements séparés`.
+
 ---
 
 ## Idées proposées
@@ -559,20 +644,15 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 | Témoignages d'adhérents | ⏸ Non retenue pour l'instant |
 | Bandeau d'annonce du prochain spectacle | ⏸ Non retenue pour l'instant |
 
-## Ordre conseillé et effort estimé
+## Jalons (ordre de travail)
 
-| Phase | Dépend de | Effort |
-|---|---|---|
-| 0 Fondations | — | 1 séance |
-| 1 Finitions | 0 | 1 séance + contenus de l'association |
-| 2 Eleventy | 0, D3 | 1 séance |
-| 3 Design visuel (+ mode sombre) | 1, 2 + choix de l'association | 3 séances + photos |
-| 4 Légal/RGPD | 0 | ½ séance |
-| 5 SEO | 0 (idéalement 2) | ½ séance |
-| 6 Formulaire | D1, D2 | 1 séance |
-| 7 Événements, agenda, accès | 2 | 2 séances |
-| 8 Mise en ligne (V1) | 3, 4, 6, 7, D1, D4 | 1 séance |
-| 10.1 Lettre d'information | 8, D7 | ½ séance |
-| 10.2 HelloAsso | 7, 8, D6 | 1 séance |
-| 10.3 Galerie | 3.4, 8, D8 + photos et vidéos | 1 à 2 séances |
-| 11 Espace adhérents et admin (V3) | 2, 7, 8, 10.2, D9 | 6 à 8 séances |
+| Jalon | Tâches | Résultat | Effort |
+|---|---|---|---|
+| **V1 — En ligne vite** | 0.4, 0.5, 0.6 · 1.1, 1.2, 1.3 · 3.2 · 4.1 · 6.1 · 8.1, 8.3, 8.4, 8.2 | Site actuel en ligne, propre, légal, formulaire réel, comptes sécurisés | 5 à 6 séances + contenus |
+| **V1.x — Améliorations continues** | 2.1, 2.2 · 3.1, 3.3 à 3.6 · 5.1 · 7.1 à 7.4 | Design final, mode sombre, agenda, référencement ; chaque tâche part en ligne dès qu'elle est fusionnée | 8 à 10 séances + photos |
+| **V2** | 10.1, 10.2, 10.3 | Lettre d'information, HelloAsso, galerie | 3 à 4 séances |
+| **V3** | 11.1 à 11.9 | Espace adhérents et administration | 7 à 9 séances |
+
+**Décisions nécessaires par jalon :** V1 → D1, D2, D4, D5, D11 · V1.x → D3, D10 · V2 → D6, D7, D8 · V3 → D9 et complément mineurs.
+
+**Dépendances à respecter dans la V1 :** 1.3 avant toute mise en ligne ; 4.1 et 3.2 (polices locales) avant 8.1 ; 6.1 avant 8.2.

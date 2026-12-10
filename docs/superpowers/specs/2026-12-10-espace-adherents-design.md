@@ -158,3 +158,19 @@ Nouvelle **Phase 11 — Espace adhérents et administration (V3)**, après la mi
 - **Dépendance** : la phase suppose la migration Eleventy (Phase 2, décision D3) **terminée**.
 - **Double vérification des responsables** : au moins **deux responsables** ; si l'un perd son téléphone, un autre réinitialise sa double vérification depuis la console Supabase (procédure écrite dans `docs/guide-admin.md`).
 - **Demande de suppression de compte** : va dans une file « Demandes RGPD » de l'admin ; un responsable la confirme **sous 30 jours** (délai légal : un mois). Les traces de paiement exigées par la comptabilité sont **anonymisées**, pas supprimées.
+
+## 14. Complément : participants mineurs (ajouté le 2026-12-10 — **à valider par l'association**)
+
+Les stages étant ouverts à tous, des mineurs peuvent être inscrits (souvent par un parent, éventuellement dans une commande HelloAsso de plusieurs places). Proposition de Claude :
+
+- `inscriptions` gagne `date_naissance`, `responsable_legal_nom`, `responsable_legal_email`, `responsable_legal_telephone` et `autorisation_image` (booléen, `false` par défaut, avec la date de l'accord).
+- Participant de **moins de 18 ans** le jour du stage → les champs du responsable légal sont **obligatoires** (contrôle dans la base) ; tous les e-mails le concernant partent au responsable légal.
+- **Droit à l'image** : case séparée, **décochée par défaut**, pour photographier et publier ; sans elle, l'enfant n'apparaît ni dans la galerie (Tâche 10.3) ni sur les réseaux de l'association.
+- Pas de compte adhérent pour un mineur de moins de 15 ans : c'est le compte du responsable légal qui porte ses inscriptions (âge du consentement numérique en France).
+- Données d'un mineur supprimées ou anonymisées **1 an après le stage** si aucun lien d'adhésion.
+- Politique de confidentialité : paragraphe dédié aux mineurs.
+
+## 15. Complément : sauvegardes et environnements (ajouté le 2026-12-10)
+
+- Deux projets Supabase : **essai** (aperçus des Pull Requests, tests) et **production**.
+- Sauvegarde **hebdomadaire chiffrée** de la production, conservée 12 semaines ; **restauration testée** une fois par an.
