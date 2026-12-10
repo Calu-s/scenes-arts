@@ -16,6 +16,7 @@
 - Accessibilité : WCAG 2.2 niveau AA sur toutes les pages, vérifiée par test automatique.
 - Mobile d'abord : tout fonctionne à 320 px de large et avec un zoom à 200 %.
 - Le site fonctionne sans JavaScript (contenu et navigation lisibles).
+- Animations : discrètes, 500 ms maximum, déclarées uniquement sous `prefers-reduced-motion: no-preference` ; aucun contenu caché quand JavaScript est absent. Pas de rideau qui s'ouvre à l'accueil.
 - Sécurité : aucun secret dans le dépôt ; validation des données côté serveur ; formulaires protégés.
 - Ne supprimer aucune fonctionnalité existante sans accord ; demander confirmation avant tout changement de structure ou de sécurité.
 - Une branche par tâche, fusion dans `main` uniquement si la CI est verte.
@@ -29,18 +30,21 @@
 | D3 | Supprimer la duplication en-tête/pied (6 copies) | Eleventy · garder du HTML pur | **Eleventy** : sorties HTML identiques, zéro JS ajouté côté visiteur |
 | D4 | Nom de domaine | ex. `scenes-arts.fr` | À réserver par l'association (~10 €/an) |
 | D5 | Contenus manquants (12 « à compléter ») | — | Fiche à remplir par l'association (Tâche 1.2) |
+| D6 | Compte HelloAsso | Création par un·e responsable de l'association | **À créer** (gratuit) : formules d'adhésion et billetteries à paramétrer |
+| D7 | Service de lettre d'information | Brevo · Mailchimp · Buttondown | **Brevo** (entreprise française, offre gratuite, données en Europe) |
+| D8 | Hébergement des vidéos | YouTube (mode sans cookie) · Vimeo · PeerTube | **YouTube sans cookie derrière une façade** (rien n'est chargé avant le clic) |
 
 ## Points de vigilance (Review Focus)
 
 1. **Visiteur sans JavaScript** : le menu, le contenu et les liens restent utilisables → test `navigation sans JS` (Tâche 0.3).
 2. **Petit écran / zoom 200 %** : pas de défilement horizontal à 320 px → test `pas de débordement à 320 px` (Tâche 0.3).
 3. **Clavier seul** : menu fermable avec Échap, focus jamais caché sous l'en-tête fixe → tests Tâches 0.3 et 1.1.
-4. **Envoi du formulaire qui échoue** (réseau, serveur, spam) : message d'erreur annoncé, données non perdues → test Tâche 5.1.
-5. **Dates d'événements** : une soirée passée ne doit pas rester annoncée « à venir » → test Tâche 6.1.
+4. **Envoi du formulaire qui échoue** (réseau, serveur, spam) : message d'erreur annoncé, données non perdues → test Tâche 6.1.
+5. **Dates d'événements** : une soirée passée ne doit pas rester annoncée « à venir » → test Tâche 7.1.
 
 ---
 
-## Phase 0 — Fondations professionnelles
+## Phase 0 — Fondations professionnelles ✅ terminée le 2026-12-10 (commit `5de1009`)
 
 ### Tâche 0.1 : Normaliser le dépôt
 
@@ -147,38 +151,133 @@
 
 ---
 
-## Phase 3 — Conformité légale et RGPD
+## Phase 3 — Design visuel
 
-### Tâche 3.1 : Mentions légales et confidentialité
+Objectif : un rendu professionnel et soigné, fidèle à l'univers actuel (rouge, noir, blanc, scène), avec des animations **discrètes**. Décisions validées par l'association : pas de rideau qui s'ouvre à l'accueil ; animations sobres.
+
+Placée après Eleventy : l'en-tête et le pied de page ne se modifient plus qu'à un seul endroit.
+
+### Tâche 3.1 : Critique et direction artistique
+
+**Fichiers :**
+- Créer : `docs/design/critique.md`, `docs/design/direction-artistique.md`
+
+- [ ] **Étape 1 :** critique de chaque page en mobile (375 px) et ordinateur (1280 px) avec le skill `design:design-critique` : hiérarchie, espacements, cohérence, lisibilité, impression générale de l'accueil. Résultat : `critique.md`, problèmes classés par priorité.
+- [ ] **Étape 2 :** proposer 2 ou 3 variantes de la première section de l'accueil (prototypes publiés en artefacts privés), dans l'univers actuel.
+- [ ] **Étape 3 :** l'association choisit. `direction-artistique.md` fixe : variante retenue, ambiance, références, règles photo (cadrage, lumière, droits à l'image).
+- [ ] **Étape 4 :** ajouter un résumé « Direction artistique » dans `claude.md`. Commit `docs(design): critique et direction artistique`.
+
+### Tâche 3.2 : Polices locales et captures de référence
+
+Les polices chargées depuis Google transmettent l'adresse IP des visiteurs à Google (RGPD) et rendent les captures d'écran instables. Les captures de référence doivent exister **avant** toute retouche visuelle.
+
+**Fichiers :**
+- Créer : `scenes-arts-site/fonts/*.woff2`, `tests/visuel.spec.js`, `tests/visuel.spec.js-snapshots/`
+- Modifier : `css/style.css` (`@font-face`, suppression de l'`@import` Google)
+
+- [ ] **Étape 1 : test qui échoue** `aucune requête externe` : pour chaque page de `PAGES`, aucune requête vers un domaine autre que `localhost`.
+- [ ] **Étape 2 :** télécharger Fraunces et Manrope en `woff2` (licence OFL) dans `fonts/`, déclarer les `@font-face` avec `font-display: swap`, supprimer l'`@import`. Test → passe.
+- [ ] **Étape 3 :** `tests/visuel.spec.js` : pour chaque page et chaque projet, `await expect(page).toHaveScreenshot({ fullPage: true, maxDiffPixelRatio: 0.01, animations: "disabled" })`, après `await page.clock.install({ time: new Date("2026-12-01T12:00:00+01:00") })` pour figer les comptes à rebours.
+- [ ] **Étape 4 :** `npx playwright test tests/visuel.spec.js --update-snapshots`, vérifier les images à l'œil, les committer. Règle : toute retouche visuelle volontaire met à jour les captures **dans le même commit**.
+- [ ] **Étape 5 :** commit `test(visuel): polices locales et captures de référence`.
+
+### Tâche 3.3 : Système visuel cohérent
+
+**Fichiers :** `css/style.css`, `claude.md`
+
+**Interfaces :**
+- Produit, dans `:root` : espacements `--espace-1` à `--espace-6` (0.25, 0.5, 1, 1.5, 2.5, 4 rem) ; rayons `--rayon-petit: 3px`, `--rayon: 6px`, `--rayon-grand: 14px` ; ombres `--ombre-legere`, `--ombre-elevee` ; échelle de titres `--titre-1` à `--titre-3` (valeurs `clamp()` actuelles). Utilisés par les Tâches 3.4 et 3.5.
+
+- [ ] **Étape 1 :** remplacer les valeurs répétées (marges, rayons, ombres, tailles de titres) par ces variables, **sans changement visuel** : captures de 3.2 inchangées.
+- [ ] **Étape 2 :** appliquer les corrections prioritaires de `critique.md` (espacements, alignements, états survol / focus / actif homogènes sur boutons, liens, onglets, cartes). Mettre à jour les captures.
+- [ ] **Étape 3 :** pied de page enrichi : logo, navigation secondaire, adresse, liens réseaux sociaux (icônes SVG avec nom accessible), lien vers les mentions légales (pages créées en Tâche 4.1).
+- [ ] **Étape 4 :** `npm run lint && npm test` → passe (axe, contrastes inclus). Commit `style: système visuel (espacements, rayons, ombres) et pied de page`.
+
+### Tâche 3.4 : Images, logo et favicon
+
+**Fichiers :** `scenes-arts-site/images/`, `favicon.svg`, `apple-touch-icon.png`, pages concernées
+
+- [ ] **Étape 1 : test qui échoue** `images optimisées` : pour chaque `<img>` de chaque page, `width` et `height` présents, `alt` présent, `loading="lazy"` sauf pour la première image visible.
+- [ ] **Étape 2 :** logo en SVG (en-tête, pied, favicon) ; photos de spectacles en `.webp`, 3 tailles (`srcset` 480 / 960 / 1600 px, `sizes`), moins de 200 Ko chacune ; elles remplacent les vignettes dégradées de la page Créations.
+- [ ] **Étape 3 :** `npm test` → passe ; captures mises à jour. Commit `feat(design): logo, favicon et photos optimisées`.
+
+### Tâche 3.5 : Animations discrètes
+
+Principe : des transitions courtes et sobres qui accompagnent l'action, jamais décoratives en boucle. **Pas de rideau qui s'ouvre à l'accueil.**
+
+**Interfaces :**
+- Produit, dans `:root` : `--duree-rapide: 150ms`, `--duree: 250ms`, `--duree-lente: 500ms`, `--courbe: cubic-bezier(.2, .7, .2, 1)`.
+- Toutes les animations sont déclarées dans `@media (prefers-reduced-motion: no-preference) { … }`. Sans cette préférence, rien ne bouge.
+- Les apparitions au défilement ne s'appliquent qu'avec la classe `html.js` : sans JavaScript, tout le contenu est visible tout de suite.
+
+Animations retenues :
+1. **Survol des cartes** : légère élévation (`translateY(-3px)` + `--ombre-elevee`), `--duree`.
+2. **Liens de navigation** : soulignement rouge qui se trace de gauche à droite, `--duree`.
+3. **Boutons** : changement de fond en douceur, `--duree-rapide`.
+4. **Onglets « Choisissez votre scène »** : fondu du contenu du panneau, `--duree`.
+5. **Apparition des sections au défilement** : fondu + montée de 12 px, `--duree-lente`, une seule fois par section (`IntersectionObserver` dans `main.js`, fonction `revelerAuDefilement()`).
+6. **Carte à jouer (Entre Deux)** : vrai retournement 3D, `--duree-lente`.
+7. **Panneau « Ouvert / Fermé » du bar** : léger halo néon quand c'est ouvert, sans clignotement.
+8. **Menu mobile** : ouverture en glissé vertical, `--duree`.
+
+- [ ] **Étape 1 : tests qui échouent** (`tests/animations.spec.js`) :
+  - `mouvement réduit` : avec `reducedMotion: "reduce"`, `transition-duration` de `.carte`, `.bouton` et `.navigation a` vaut `0s`, et les sections sont visibles (`opacity` = `1`) dès le chargement ;
+  - `sans JS, rien de caché` : avec `javaScriptEnabled: false`, toutes les sections ont `opacity` = `1` ;
+  - `apparition au défilement` : avec JS, une section hors écran devient `opacity` = `1` après `scrollIntoViewIfNeeded()` ;
+  - `carte à jouer` : `transition-duration` du retournement = `0.5s` hors mouvement réduit.
+- [ ] **Étape 2 :** `npm test` → ÉCHEC sur ces tests.
+- [ ] **Étape 3 :** implémenter les 8 animations (CSS d'abord ; JS seulement pour l'apparition au défilement). Mettre à jour le commentaire « sans animations » en tête de `main.js`.
+- [ ] **Étape 4 :** `npm test` → passe, axe inclus ; captures mises à jour (elles sont prises avec `animations: "disabled"`). Vérifier à l'œil sur un vrai téléphone : fluidité, aucune saccade.
+- [ ] **Étape 5 :** commit `feat(design): animations discrètes, respect de prefers-reduced-motion`.
+
+### Tâche 3.6 : Mode sombre automatique
+
+Le site suit le réglage clair / sombre de l'appareil (`prefers-color-scheme`), sans bouton à gérer.
+
+**Fichiers :** `css/style.css`, `claude.md`, `tests/mode-sombre.spec.js`, captures de `tests/visuel.spec.js`
+
+**Interfaces :**
+- Produit, dans `:root`, des variables **de rôle** utilisées partout à la place des couleurs brutes : `--fond`, `--texte`, `--texte-secondaire`, `--fond-carte`, `--bordure`, `--accent` (rouge des liens et titres), `--accent-fort` (survol). Les variables de couleur brutes (`--rouge`, `--noir`…) ne servent plus qu'à définir ces rôles.
+- `@media (prefers-color-scheme: dark) { :root { … } }` redéfinit uniquement les rôles. `color-scheme: light dark` sur `:root` (barres de défilement et champs natifs suivent le thème).
+- En sombre, le rouge `#c8102e` n'a que 3,2:1 sur `#111111` : `--accent` passe à une teinte plus claire qui atteint **au moins 4,5:1** (valeur choisie avec `contrast.py` ou l'outil `a11y-enforcer:contrast`, ajoutée à `claude.md`).
+
+- [ ] **Étape 1 : tests qui échouent** (`tests/mode-sombre.spec.js`, `page.emulateMedia({ colorScheme: "dark" })`) :
+  - `fond sombre` : la couleur de fond calculée de `body` est `rgb(17, 17, 17)` ;
+  - `aucune violation axe en sombre` : boucle sur `PAGES`, mêmes règles que `accessibilite.spec.js` (contrastes inclus) ;
+  - `clair par défaut` : avec `colorScheme: "light"`, fond de `body` = `rgb(255, 255, 255)`.
+- [ ] **Étape 2 :** `npm test` → ÉCHEC sur ces tests.
+- [ ] **Étape 3 :** passer le CSS aux variables de rôle (captures claires **inchangées**), puis écrire le bloc sombre. Adapter le script `verifier-couleurs.mjs` pour qu'il accepte aussi les couleurs dans le `:root` du bloc `prefers-color-scheme`.
+- [ ] **Étape 4 :** ajouter des captures de référence en sombre (projet Playwright `sombre`, `colorScheme: "dark"`). Vérifier à l'œil sur un vrai téléphone en mode sombre.
+- [ ] **Étape 5 :** `npm run lint && npm test` → passe. Commit `feat(design): mode sombre automatique`.
+
+---
+
+## Phase 4 — Conformité légale et RGPD
+
+### Tâche 4.1 : Mentions légales et confidentialité
 
 - [ ] **Étape 1 :** pages `mentions-legales` et `confidentialite`, ajoutées à `PAGES`. Mentions obligatoires (LCEN) : nom de l'association, siège, n° RNA, directeur·rice de publication, hébergeur (nom, adresse, téléphone). Confidentialité : données du formulaire, finalité, durée de conservation, droits RGPD, contact.
 - [ ] **Étape 2 :** liens vers ces pages dans le pied de page.
 - [ ] **Étape 3 :** `npm test` → tout passe (axe inclus). Commit `feat: mentions légales et politique de confidentialité`.
 
-### Tâche 3.2 : Héberger les polices localement
-
-Les polices chargées depuis Google transmettent l'adresse IP des visiteurs à Google : à éviter en RGPD.
-
-- [ ] **Étape 1 : test qui échoue** `aucune requête externe` : pour chaque page, aucune requête vers un domaine autre que `localhost`.
-- [ ] **Étape 2 :** télécharger Fraunces et Manrope en `woff2` (licence OFL) dans `fonts/`, déclarer les `@font-face` avec `font-display: swap`, supprimer l'`@import` Google.
-- [ ] **Étape 3 :** `npm test` → passe. Commit `perf: polices hébergées localement (RGPD)`.
+Polices hébergées localement (exigence RGPD) : traitées en Tâche 3.2.
 
 ---
 
-## Phase 4 — Référencement (SEO)
+## Phase 5 — Référencement (SEO)
 
-### Tâche 4.1 : Bases SEO
+### Tâche 5.1 : Bases SEO
 
 - [ ] **Étape 1 :** tests : chaque page a un `<title>` unique, une meta description unique de 50 à 160 caractères, un seul `h1`, des balises `og:title`, `og:description`, `og:image`.
-- [ ] **Étape 2 :** ajouter Open Graph, favicon (`favicon.svg` + `apple-touch-icon.png`), `robots.txt`, `sitemap.xml`, page `404.html`.
+- [ ] **Étape 2 :** ajouter Open Graph (image de partage 1200×630 issue de la Tâche 3.4), `robots.txt`, `sitemap.xml`, page `404.html`.
 - [ ] **Étape 3 :** JSON-LD : `Organization` (accueil), `Event` pour chaque soirée (`name`, `startDate`, `endDate`, `location`). Test : le JSON se lit avec `JSON.parse` et `@type` vaut la valeur attendue.
 - [ ] **Étape 4 :** `npm test` → passe. Commit `feat(seo): métadonnées, sitemap, données structurées`.
 
 ---
 
-## Phase 5 — Formulaire de contact réel (selon D2)
+## Phase 6 — Formulaire de contact réel (selon D2)
 
-### Tâche 5.1 : Envoi réel et protection
+### Tâche 6.1 : Envoi réel et protection
 
 **Fichiers :** `contact.html`, `js/main.js`, `tests/formulaire.spec.js`
 
@@ -192,30 +291,81 @@ Les polices chargées depuis Google transmettent l'adresse IP des visiteurs à G
 
 ---
 
-## Phase 6 — Événements faciles à mettre à jour
+## Phase 7 — Événements, agenda et accès
 
-### Tâche 6.1 : Données des soirées centralisées
+### Tâche 7.1 : Données des soirées centralisées
 
 Aujourd'hui la soirée poker est écrite deux fois (accueil et Entre Deux).
+
+**Interfaces :**
+- Produit : `src/_data/evenements.json`, un tableau d'objets `{ id, titre, type, debut, fin, lieu, description, recurrence?, billetterie? }`.
+  - `id` : identifiant court sans accent (`soiree-poker-2026-12-10`), sert au nom du fichier `.ics` ;
+  - `type` : `"soiree"`, `"atelier"`, `"stage"` ou `"spectacle"` ;
+  - `debut` / `fin` : ISO 8601 avec fuseau (`2026-12-10T18:00:00+01:00`) ;
+  - `lieu` : `"entre-deux"` ou texte libre ;
+  - `recurrence` (facultatif) : `"hebdomadaire-lundi"` pour l'atelier théâtre ;
+  - `billetterie` (facultatif) : URL HelloAsso (Phase 10).
+- Utilisé par les Tâches 7.2, 7.3, 5.1 (JSON-LD `Event`) et 10.2.
 
 - [ ] **Étape 1 : tests** :
   - une soirée dont la date de fin est passée affiche `Cette soirée est passée : la prochaine sera bientôt annoncée.` (horloge simulée avec `page.clock`) ;
   - pendant la soirée : `C'est en ce moment !`.
-- [ ] **Étape 2 :** avec Eleventy : `src/_data/evenements.json` (`titre`, `debut`, `fin` au format ISO avec fuseau `+01:00`, `description`) qui alimente l'accueil, Entre Deux et le JSON-LD `Event`. Sans Eleventy : dates avec fuseau explicite dans `data-debut` / `data-fin`.
+- [ ] **Étape 2 :** avec Eleventy : `evenements.json` alimente l'accueil, Entre Deux et le JSON-LD `Event`. Sans Eleventy : dates avec fuseau explicite dans `data-debut` / `data-fin`.
 - [ ] **Étape 3 :** `npm test` → passe. Commit `feat: événements centralisés`.
+
+### Tâche 7.2 : Page « Agenda »
+
+**Fichiers :** `src/agenda.njk`, entrée « Agenda » dans la navigation, `tests/pages.js` (ajout de `agenda.html`), `tests/agenda.spec.js`
+
+- [ ] **Étape 1 : tests qui échouent** (horloge figée au `2026-12-01T12:00:00+01:00`) :
+  - les événements à venir sont listés du plus proche au plus lointain ;
+  - un événement passé n'apparaît pas ; s'il n'y a plus rien, le texte `Aucun événement annoncé pour le moment.` s'affiche ;
+  - chaque événement est un `<article>` avec un titre `h2`, une date dans un `<time datetime="…">` et son lieu ;
+  - l'atelier hebdomadaire apparaît une seule fois, avec la mention « chaque lundi ».
+- [ ] **Étape 2 :** générer la page depuis `evenements.json`, triée et filtrée **à la construction**, puis masquage en JavaScript des événements devenus passés depuis (le site n'est pas reconstruit chaque jour). Filtres par type (soirées, ateliers, stages, spectacles) en boutons accessibles (`aria-pressed`).
+- [ ] **Étape 3 :** `npm test` → passe (axe inclus, nouvelle page). Commit `feat: page Agenda`.
+
+### Tâche 7.3 : « Ajouter à mon agenda »
+
+Un fichier `.ics` par événement : il s'ouvre sur iPhone, Android, Outlook et Google Agenda.
+
+**Interfaces :**
+- Produit : `/agenda/<id>.ics` (généré par Eleventy pour chaque entrée de `evenements.json`) et un lien `Ajouter à mon agenda` à côté de chaque événement (accueil, Entre Deux, page Agenda).
+
+- [ ] **Étape 1 : tests qui échouent** (`tests/agenda.spec.js`) :
+  - la réponse de `/agenda/soiree-poker-2026-12-10.ics` a le type `text/calendar` ;
+  - le contenu commence par `BEGIN:VCALENDAR`, contient `DTSTART;TZID=Europe/Paris:20261210T180000`, `SUMMARY:Soirée poker`, un `UID` unique et une `LOCATION` ;
+  - l'atelier théâtre contient `RRULE:FREQ=WEEKLY;BYDAY=MO` ;
+  - le lien a un nom accessible qui précise l'événement (ex. « Ajouter la soirée poker à mon agenda »).
+- [ ] **Étape 2 :** gabarit `ics.njk` (lignes de 75 caractères maximum, fins de ligne `CRLF` comme l'exige la norme iCalendar), en-tête `Content-Type: text/calendar; charset=utf-8` côté hébergeur (Tâche 8.1).
+- [ ] **Étape 3 :** test manuel : import réel sur un iPhone et un Android. Commit `feat: ajouter un événement à son agenda (.ics)`.
+
+### Tâche 7.4 : Plan d'accès au bar Entre Deux
+
+Aucune carte interactive chargée depuis un autre site : pas de traceur, pas de cookie, rien à déclarer en RGPD.
+
+**Fichiers :** `entre-deux` (section « Venir au bar »), `images/plan-entre-deux.webp`, `tests/entre-deux.spec.js`
+
+- [ ] **Étape 1 : tests qui échouent** :
+  - l'adresse est écrite en texte dans un élément `<address>` (lisible sans l'image) ;
+  - l'image du plan a un `alt` qui décrit l'emplacement (rue, repère proche) ;
+  - trois liens « Ouvrir dans OpenStreetMap », « Google Maps », « Plans (Apple) » existent ;
+  - aucune requête vers un autre domaine au chargement (test `aucune requête externe` de la Tâche 3.2).
+- [ ] **Étape 2 :** image statique du plan exportée depuis OpenStreetMap (licence ODbL : mention « © les contributeurs d'OpenStreetMap » sous l'image), accès en transports, horaires d'ouverture, accessibilité du lieu (fauteuil roulant).
+- [ ] **Étape 3 :** `npm test` → passe. Commit `feat: plan d'accès au bar Entre Deux`.
 
 ---
 
-## Phase 7 — Mise en ligne
+## Phase 8 — Mise en ligne
 
-### Tâche 7.1 : Déploiement (selon D1)
+### Tâche 8.1 : Déploiement (selon D1)
 
 - [ ] **Étape 1 :** relier le dépôt GitHub à l'hébergeur : déploiement automatique de `main`, préversion pour chaque PR.
 - [ ] **Étape 2 :** domaine (D4) et HTTPS.
-- [ ] **Étape 3 :** en-têtes de sécurité : `Content-Security-Policy: default-src 'self'` (+ le service de formulaire), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`. Le script inline `document.documentElement.classList.add("js")` doit être autorisé par une empreinte (`sha256-…`) ou déplacé.
+- [ ] **Étape 3 :** en-têtes de sécurité : `Content-Security-Policy: default-src 'self'` (+ le service de formulaire), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`. Le script inline `document.documentElement.classList.add("js")` doit être autorisé par une empreinte (`sha256-…`) ou déplacé. Type `text/calendar; charset=utf-8` pour les fichiers `/agenda/*.ics` (Tâche 7.3).
 - [ ] **Étape 4 :** Lighthouse sur chaque page : **≥ 90** en Performance, **100** en Accessibilité, Bonnes pratiques et SEO.
 
-### Tâche 7.2 : Recette avant lancement
+### Tâche 8.2 : Recette avant lancement
 
 - [ ] Test au lecteur d'écran NVDA (Windows) sur les 6 pages et le formulaire.
 - [ ] Test sur un vrai téléphone Android et un iPhone.
@@ -226,12 +376,78 @@ Aujourd'hui la soirée poker est écrite deux fois (accueil et Entre Deux).
 
 ---
 
-## Phase 8 — Maintenance
+## Phase 9 — Maintenance
 
 - Méthode de travail : une branche par changement → Pull Request → CI verte → fusion → déploiement automatique.
 - `docs/guide-mise-a-jour.md` : comment un membre de l'association modifie une soirée, un horaire ou un texte, sans connaissances techniques.
 - Mise à jour des dépendances de développement une fois par trimestre (`npm outdated`).
 - Re-audit d'accessibilité et Lighthouse à chaque nouvelle page.
+
+---
+
+## Phase 10 — Après le lancement (V2)
+
+Ces fonctions dépendent de comptes ou de contenus que l'association doit d'abord fournir (D6 à D8). Le site est mis en ligne sans elles (Phase 8), puis elles arrivent une par une, chacune par sa Pull Request.
+
+### Tâche 10.1 : Lettre d'information (selon D7)
+
+**Fichiers :** formulaire d'inscription dans le pied de page, `confidentialite` (mise à jour), `tests/lettre.spec.js`
+
+- [ ] **Étape 1 : tests qui échouent** (envoi simulé avec `page.route`) :
+  - la case de consentement existe, a un label explicite (« J'accepte de recevoir la lettre d'information de Scènes Arts… ») et n'est **pas cochée** par défaut ;
+  - envoi sans consentement → erreur annoncée (`role="alert"`) et aucune requête envoyée ;
+  - envoi valide → message `Presque fini : confirmez votre inscription dans l'e-mail que nous venons d'envoyer.` (`role="status"`) ;
+  - le texte sous le formulaire renvoie vers la politique de confidentialité et indique qu'on peut se désinscrire à tout moment.
+- [ ] **Étape 2 :** brancher sur le service choisi (D7) en **double confirmation** (double opt-in). Champ piège anti-spam comme en Tâche 6.1. Sans JavaScript, le formulaire s'envoie normalement.
+- [ ] **Étape 3 :** mettre à jour la politique de confidentialité (finalité, prestataire, durée, désinscription). Mettre à jour la CSP (Tâche 8.1) pour le domaine du service.
+- [ ] **Étape 4 :** `npm test` → passe ; test manuel d'une vraie inscription et d'une désinscription. Commit `feat: lettre d'information avec consentement RGPD`.
+
+### Tâche 10.2 : Adhésion, inscriptions et billetterie HelloAsso (selon D6)
+
+Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégrés en iframe. Plus léger, aucun contenu tiers chargé sur le site, et le paiement se fait sur la page sécurisée de HelloAsso.
+
+**Fichiers :** page `adherer` (ajoutée à `PAGES` et à la navigation), champ `billetterie` de `evenements.json` (Tâche 7.1), `tests/helloasso.spec.js`
+
+- [ ] **Étape 1 : tests qui échouent** :
+  - la page `adherer` présente les formules (tarifs, ce qui est inclus) et un bouton « Adhérer sur HelloAsso » ;
+  - chaque événement qui a un champ `billetterie` affiche un bouton « Réserver » dont le nom accessible précise l'événement ;
+  - tous les liens HelloAsso pointent vers `https://www.helloasso.com/associations/…` et annoncent la sortie du site (texte « (site HelloAsso) ») ;
+  - aucune requête vers HelloAsso au chargement des pages.
+- [ ] **Étape 2 :** créer la page et les boutons ; ajouter un bouton « Adhérer » dans l'en-tête ou l'accueil selon la direction artistique (Tâche 3.1).
+- [ ] **Étape 3 :** `npm test` → passe ; test manuel d'un parcours complet en mode test HelloAsso. Commit `feat: adhésion et billetterie HelloAsso`.
+
+### Tâche 10.3 : Galerie photos et vidéos (selon D8)
+
+**Fichiers :** page `galerie` (ajoutée à `PAGES` et à la navigation), `src/_data/galerie.json`, `js/galerie.js`, `tests/galerie.spec.js`
+
+**Interfaces :**
+- `galerie.json` : tableau `{ spectacle, annee, photos: [{ fichier, alt, credit }], videos: [{ id, titre, sousTitres }] }`.
+- Visionneuse = élément natif `<dialog>` ; fonction `ouvrirVisionneuse(index)` dans `galerie.js`.
+
+- [ ] **Étape 1 : tests qui échouent** :
+  - les vignettes sont des boutons ; `Entrée` ouvre la visionneuse, le focus va dans la visionneuse ;
+  - flèches gauche / droite → photo précédente / suivante ; position annoncée (« Photo 3 sur 12 ») ;
+  - `Échap` ferme et rend le focus à la vignette d'origine ;
+  - chaque photo a un `alt` et un crédit photo visible ;
+  - vidéos : **aucune requête vers le service vidéo avant le clic** (façade : image + bouton « Lire la vidéo ») ; pas de lecture automatique ; sous-titres disponibles (WCAG 1.2.2).
+- [ ] **Étape 2 :** galerie classée par spectacle et par année ; photos aux formats de la Tâche 3.4 ; vidéos derrière une façade, puis lecteur du service choisi (D8) en mode sans cookie.
+- [ ] **Étape 3 :** `npm test` → passe (axe inclus) ; vérification des droits à l'image de chaque personne visible. Commit `feat: galerie photos et vidéos`.
+
+---
+
+## Idées proposées
+
+| Idée | Statut |
+|---|---|
+| Mode sombre automatique | ✅ Retenue → Tâche 3.6 |
+| « Ajouter à mon agenda » (`.ics`) | ✅ Retenue → Tâche 7.3 |
+| Page « Agenda » | ✅ Retenue → Tâche 7.2 |
+| Plan d'accès au bar Entre Deux | ✅ Retenue → Tâche 7.4 |
+| Lettre d'information (consentement RGPD) | ✅ Retenue → Tâche 10.1 |
+| Adhésion, inscriptions et billetterie HelloAsso | ✅ Retenue → Tâche 10.2 |
+| Galerie photos et vidéos | ✅ Retenue → Tâche 10.3 |
+| Témoignages d'adhérents | ⏸ Non retenue pour l'instant |
+| Bandeau d'annonce du prochain spectacle | ⏸ Non retenue pour l'instant |
 
 ## Ordre conseillé et effort estimé
 
@@ -240,8 +456,12 @@ Aujourd'hui la soirée poker est écrite deux fois (accueil et Entre Deux).
 | 0 Fondations | — | 1 séance |
 | 1 Finitions | 0 | 1 séance + contenus de l'association |
 | 2 Eleventy | 0, D3 | 1 séance |
-| 3 Légal/RGPD | 0 | ½ séance |
-| 4 SEO | 0 (idéalement 2) | ½ séance |
-| 5 Formulaire | D1, D2 | 1 séance |
-| 6 Événements | 2 | ½ séance |
-| 7 Mise en ligne | 3, 5, D1, D4 | 1 séance |
+| 3 Design visuel (+ mode sombre) | 1, 2 + choix de l'association | 3 séances + photos |
+| 4 Légal/RGPD | 0 | ½ séance |
+| 5 SEO | 0 (idéalement 2) | ½ séance |
+| 6 Formulaire | D1, D2 | 1 séance |
+| 7 Événements, agenda, accès | 2 | 2 séances |
+| 8 Mise en ligne (V1) | 3, 4, 6, 7, D1, D4 | 1 séance |
+| 10.1 Lettre d'information | 8, D7 | ½ séance |
+| 10.2 HelloAsso | 7, 8, D6 | 1 séance |
+| 10.3 Galerie | 3.4, 8, D8 + photos et vidéos | 1 à 2 séances |
