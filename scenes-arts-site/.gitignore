@@ -1,0 +1,15 @@
+# Fichiers Windows
+Thumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/
+
+# Secrets et configurations privées
+.env
+.env.*
+!.env.example
+
+# Fichiers temporaires
+*.log
+.DS_Store

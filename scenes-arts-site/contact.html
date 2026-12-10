@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Scènes Arts</title>
+  <meta name="description" content="Contactez l'association Scènes Arts.">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="conteneur">
+    <a class="logo" href="index.html">Scènes <span>Arts</span></a>
+    <button class="menu-bouton" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav class="navigation" id="navigation" aria-label="Navigation principale">
+      <ul>
+        <li><a href="index.html" >Accueil</a></li>
+        <li><a href="creations.html" >Créations</a></li>
+        <li><a href="activites.html" >Nos activités</a></li>
+        <li><a href="artistes.html" >Nos artistes</a></li>
+        <li><a href="entre-deux.html" >Entre Deux</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="contenu">
+  <div class="titre-page">
+    <div class="conteneur">
+      <h1>Contact</h1>
+      <p>Une question sur un cours, un stage ou une inscription ? Écrivez-nous.</p>
+    </div>
+  </div>
+
+  <section class="bloc">
+    <div class="conteneur double">
+      <form class="formulaire" novalidate>
+        <p class="mention">Les champs marqués (obligatoire) doivent être remplis.</p>
+        <label>Nom (obligatoire)
+          <input type="text" name="nom" required autocomplete="name">
+        </label>
+        <label>Adresse e-mail (obligatoire)
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>Sujet
+          <select name="sujet">
+            <option>Cours de théâtre</option>
+            <option>Stages</option>
+            <option>Chant</option>
+            <option>Éloquence</option>
+            <option>Autre</option>
+          </select>
+        </label>
+        <label>Message (obligatoire)
+          <textarea name="message" required></textarea>
+        </label>
+        <button class="bouton" type="submit">Envoyer le message</button>
+        <!-- Zone vide au chargement : le texte est inséré à l'envoi pour être lu par les lecteurs d'écran -->
+        <p class="message-ok" role="status" data-message="Merci, votre message a bien été pris en compte."></p>
+      </form>
+
+      <aside>
+        <h2>Infos pratiques</h2>
+        <p><strong>Adresse :</strong> à compléter</p>
+        <p><strong>E-mail :</strong> à compléter</p>
+        <p><strong>Téléphone :</strong> à compléter</p>
+        <p><strong>Atelier théâtre :</strong> lundi, 18h30 – 20h30</p>
+      </aside>
+    </div>
+  </section>
+</main>
+<footer class="pied">
+  <div class="conteneur">
+    <p>© <span id="annee"></span> Scènes Arts — association</p>
+    <p><a href="contact.html">Nous contacter</a></p>
+  </div>
+</footer>
+<script src="js/main.js"></script>
+</body>
+</html>
