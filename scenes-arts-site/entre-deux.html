@@ -53,18 +53,18 @@
         <p>Rendez-vous le <strong>jeudi 10 décembre</strong> au bar Entre Deux, ouvert de 18h à 22h. Joueurs aguerris ou grands débutants, venez tenter votre chance… ou simplement profiter de l'ambiance.</p>
         <p class="compte" data-compte></p>
       </div>
-      <button class="carte-jeu retournee" type="button" data-carte-jeu
-              aria-label="Retourner la carte de la soirée poker du jeudi 10 décembre">
-        <span class="carte-jeu-interieur" aria-hidden="true">
+      <!-- Nom accessible = texte visible de la carte (WCAG 2.5.3) ; symboles décoratifs masqués -->
+      <button class="carte-jeu retournee" type="button" data-carte-jeu>
+        <span class="carte-jeu-interieur">
           <span class="carte-jeu-dos"><span>Entre Deux</span></span>
           <span class="carte-jeu-face">
-            <span class="coin coin--haut">10<br>♥</span>
+            <span class="coin coin--haut" aria-hidden="true">10<br>♥</span>
             <span class="centre">
               <strong>Soirée poker</strong>
               <span>jeudi 10 décembre</span>
-              <span class="symboles">♠<span class="rouge">♥</span>♣<span class="rouge">♦</span></span>
+              <span class="symboles" aria-hidden="true">♠<span class="rouge">♥</span>♣<span class="rouge">♦</span></span>
             </span>
-            <span class="coin coin--bas">10<br>♥</span>
+            <span class="coin coin--bas" aria-hidden="true">10<br>♥</span>
           </span>
         </span>
       </button>
