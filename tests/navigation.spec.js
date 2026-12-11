@@ -26,6 +26,20 @@ test.describe("mobile", () => {
     await expect(bouton).toHaveAttribute("aria-expanded", "false");
     await expect(nav).toBeHidden();
   });
+
+  test("Échap ferme le menu et rend le focus au bouton", async ({ page }) => {
+    await page.goto("/index.html");
+    const bouton = page.getByRole("button", { name: "Menu" });
+    await bouton.click();
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link")
+      .first()
+      .focus();
+    await page.keyboard.press("Escape");
+    await expect(bouton).toHaveAttribute("aria-expanded", "false");
+    await expect(bouton).toBeFocused();
+  });
 });
 
 test.describe("sans JavaScript", () => {
