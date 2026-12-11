@@ -54,7 +54,7 @@ Les **numéros de phase** sont des identifiants stables : ils ne donnent pas l'o
 
 ## Phase 0 — Fondations professionnelles
 
-Tâches 0.1 à 0.3 ✅ terminées le 2026-12-10 (commit `5de1009`) · 0.4 ✅ terminée le 2026-12-11 (dépôt public `Calu-s/scenes-arts`, `main` protégée : PR et CI obligatoires) · 0.5 et 0.6 : à faire.
+Tâches 0.1 à 0.3 ✅ terminées le 2026-12-10 (commit `5de1009`) · 0.4 ✅ terminée le 2026-12-11 (dépôt public `Calu-s/scenes-arts`, `main` protégée : PR et CI obligatoires) · 0.5 ✅ terminée le 2026-12-11 (Safari/WebKit, Lighthouse, Prettier, Dependabot ; sur WebKit, le test « Maj+Tab » est ignoré car Safari saute les liens à la touche Tab par défaut) · 0.6 : à faire.
 
 ### Tâche 0.1 : Normaliser le dépôt
 

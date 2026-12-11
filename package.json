@@ -6,15 +6,18 @@
   "type": "module",
   "scripts": {
     "serve": "http-server scenes-arts-site -p 8765 -c-1 --silent",
-    "lint": "npm run lint:html && npm run lint:css && npm run lint:couleurs",
+    "lint": "npm run lint:html && npm run lint:css && npm run lint:couleurs && npm run format:verifier",
     "lint:html": "html-validate \"scenes-arts-site/**/*.html\"",
     "lint:css": "stylelint \"scenes-arts-site/**/*.css\"",
     "lint:couleurs": "node scripts/verifier-couleurs.mjs",
     "format": "prettier --write \"scenes-arts-site/**/*.{html,css,js}\" \"tests/**/*.js\" \"scripts/**/*.mjs\"",
-    "test": "playwright test"
+    "test": "playwright test",
+    "lighthouse": "lhci autorun",
+    "format:verifier": "prettier --check \"scenes-arts-site/**/*.{html,css,js}\" \"tests/**/*.js\" \"scripts/**/*.mjs\""
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
     "html-validate": "^11.28.0",
     "http-server": "^14.1.1",

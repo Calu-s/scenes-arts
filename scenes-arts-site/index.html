@@ -1,122 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Accueil | Scènes Arts</title>
-  <meta name="description" content="Scènes Arts, association de théâtre, chant et éloquence.">
-  <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js")</script>
-</head>
-<body>
-<a class="skip" href="#contenu">Aller au contenu</a>
-<header class="entete">
-  <div class="conteneur">
-    <a class="logo" href="index.html">Scènes <span>Arts</span></a>
-    <button type="button" class="menu-bouton" aria-expanded="false" aria-controls="navigation">Menu</button>
-    <nav class="navigation" id="navigation" aria-label="Navigation principale">
-      <ul>
-        <li><a href="index.html" aria-current="page">Accueil</a></li>
-        <li><a href="creations.html" >Créations</a></li>
-        <li><a href="activites.html" >Nos activités</a></li>
-        <li><a href="artistes.html" >Nos artistes</a></li>
-        <li><a href="entre-deux.html" >Entre Deux</a></li>
-        <li><a href="contact.html" >Contact</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
-<main id="contenu">
-  <section class="scene">
-    <div class="rideau rideau--gauche" aria-hidden="true"></div>
-    <div class="rideau rideau--droite" aria-hidden="true"></div>
-    <div class="conteneur scene-contenu">
-      <h1>Montez sur <em>scène</em> avec nous.</h1>
-      <p class="accroche">Théâtre, chant, éloquence : une association pour apprendre, créer et jouer ensemble.</p>
-      <div class="actions">
-        <a class="bouton" href="activites.html">Découvrir nos cours</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accueil | Scènes Arts</title>
+    <meta name="description" content="Scènes Arts, association de théâtre, chant et éloquence." />
+    <link rel="stylesheet" href="css/style.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="conteneur">
+        <a class="logo" href="index.html">Scènes <span>Arts</span></a>
+        <button type="button" class="menu-bouton" aria-expanded="false" aria-controls="navigation">
+          Menu
+        </button>
+        <nav class="navigation" id="navigation" aria-label="Navigation principale">
+          <ul>
+            <li><a href="index.html" aria-current="page">Accueil</a></li>
+            <li><a href="creations.html">Créations</a></li>
+            <li><a href="activites.html">Nos activités</a></li>
+            <li><a href="artistes.html">Nos artistes</a></li>
+            <li><a href="entre-deux.html">Entre Deux</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
       </div>
-    </div>
-  </section>
-
-  <section class="bloc">
-    <div class="conteneur double">
-      <article class="carte" data-evenement data-debut="2026-12-10T18:00" data-fin="2026-12-10T22:00">
-        <p>Prochaine soirée au bar</p>
-        <h2>Soirée poker à l'Entre Deux ♠ <span class="rouge">♥</span></h2>
-        <p>Rendez-vous le jeudi 10 décembre au bar associatif Entre Deux, ouvert de 18h à 22h. Joueurs aguerris ou grands débutants, venez tenter votre chance !</p>
-        <p class="compte" data-compte></p>
-        <p class="espace-haut"><a class="lien" href="entre-deux.html">Découvrir le bar</a></p>
-      </article>
-      <article class="carte" data-prochain-atelier>
-        <p>Prochain atelier</p>
-        <div class="agenda-date" data-jour>Lun.</div>
-        <div class="agenda-mois" data-mois>chaque semaine</div>
-        <h3>Atelier théâtre</h3>
-        <p>Lundi, 18h30 – 20h30</p>
-        <p class="compte" data-compte></p>
-      </article>
-    </div>
-  </section>
-
-  <section class="bloc">
-    <div class="conteneur">
-      <h2>Choisissez votre scène</h2>
-      <p class="intro">Trois disciplines, trois façons de monter sur les planches.</p>
-      <div class="plateau" data-plateau>
-        <div class="plateau-onglets" role="tablist" aria-label="Disciplines">
-          <button type="button" role="tab" id="onglet-theatre" data-mode="theatre" aria-selected="true" aria-controls="plateau-panneau">Théâtre</button>
-          <button type="button" role="tab" id="onglet-chant" data-mode="chant" aria-selected="false" aria-controls="plateau-panneau" tabindex="-1">Chant</button>
-          <button type="button" role="tab" id="onglet-eloquence" data-mode="eloquence" aria-selected="false" aria-controls="plateau-panneau" tabindex="-1">Éloquence</button>
+    </header>
+    <main id="contenu">
+      <section class="scene">
+        <div class="rideau rideau--gauche" aria-hidden="true"></div>
+        <div class="rideau rideau--droite" aria-hidden="true"></div>
+        <div class="conteneur scene-contenu">
+          <h1>Montez sur <em>scène</em> avec nous.</h1>
+          <p class="accroche">
+            Théâtre, chant, éloquence : une association pour apprendre, créer et jouer ensemble.
+          </p>
+          <div class="actions">
+            <a class="bouton" href="activites.html">Découvrir nos cours</a>
+          </div>
         </div>
-        <div class="plateau-panneau" id="plateau-panneau" role="tabpanel" aria-labelledby="onglet-theatre" aria-live="polite">
-          <h3>Le théâtre</h3>
-          <p>Improvisation, travail du texte, présence sur scène : chaque lundi, les projecteurs sont pour vous.</p>
-          <a class="lien" href="activites.html#theatre">Découvrir l'atelier théâtre</a>
-        </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class="bloc">
-    <div class="conteneur">
-      <h2>Ce que nous proposons</h2>
-      <div class="grille">
-        <article class="carte">
-          <h3>Cours de théâtre</h3>
-          <p>Un atelier régulier pour travailler la voix, le corps et le jeu.</p>
-          <a class="lien" href="activites.html#theatre">Voir les cours</a>
-        </article>
-        <article class="carte">
-          <h3>Stages</h3>
-          <p>Des stages ponctuels pour explorer une technique ou un texte en peu de temps.</p>
-          <a class="lien" href="activites.html#stages">Voir les stages</a>
-        </article>
-        <article class="carte">
-          <h3>Chant</h3>
-          <p>Des cours particuliers pour progresser à votre rythme.</p>
-          <a class="lien" href="activites.html#chant">Voir les cours</a>
-        </article>
-        <article class="carte">
-          <h3>Éloquence</h3>
-          <p>Prendre la parole avec aisance, en public comme en réunion.</p>
-          <a class="lien" href="activites.html#eloquence">Voir les cours</a>
-        </article>
-        <article class="carte">
-          <h3>Bar Entre Deux</h3>
-          <p>Notre bar associatif, ouvert de 18h à 22h, pour se retrouver entre deux scènes.</p>
-          <a class="lien" href="entre-deux.html">Découvrir le bar</a>
-        </article>
+      <section class="bloc">
+        <div class="conteneur double">
+          <article
+            class="carte"
+            data-evenement
+            data-debut="2026-12-10T18:00"
+            data-fin="2026-12-10T22:00"
+          >
+            <p>Prochaine soirée au bar</p>
+            <h2>Soirée poker à l'Entre Deux ♠ <span class="rouge">♥</span></h2>
+            <p>
+              Rendez-vous le jeudi 10 décembre au bar associatif Entre Deux, ouvert de 18h à 22h.
+              Joueurs aguerris ou grands débutants, venez tenter votre chance !
+            </p>
+            <p class="compte" data-compte></p>
+            <p class="espace-haut"><a class="lien" href="entre-deux.html">Découvrir le bar</a></p>
+          </article>
+          <article class="carte" data-prochain-atelier>
+            <p>Prochain atelier</p>
+            <div class="agenda-date" data-jour>Lun.</div>
+            <div class="agenda-mois" data-mois>chaque semaine</div>
+            <h3>Atelier théâtre</h3>
+            <p>Lundi, 18h30 – 20h30</p>
+            <p class="compte" data-compte></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="bloc">
+        <div class="conteneur">
+          <h2>Choisissez votre scène</h2>
+          <p class="intro">Trois disciplines, trois façons de monter sur les planches.</p>
+          <div class="plateau" data-plateau>
+            <div class="plateau-onglets" role="tablist" aria-label="Disciplines">
+              <button
+                type="button"
+                role="tab"
+                id="onglet-theatre"
+                data-mode="theatre"
+                aria-selected="true"
+                aria-controls="plateau-panneau"
+              >
+                Théâtre
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="onglet-chant"
+                data-mode="chant"
+                aria-selected="false"
+                aria-controls="plateau-panneau"
+                tabindex="-1"
+              >
+                Chant
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="onglet-eloquence"
+                data-mode="eloquence"
+                aria-selected="false"
+                aria-controls="plateau-panneau"
+                tabindex="-1"
+              >
+                Éloquence
+              </button>
+            </div>
+            <div
+              class="plateau-panneau"
+              id="plateau-panneau"
+              role="tabpanel"
+              aria-labelledby="onglet-theatre"
+              aria-live="polite"
+            >
+              <h3>Le théâtre</h3>
+              <p>
+                Improvisation, travail du texte, présence sur scène : chaque lundi, les projecteurs
+                sont pour vous.
+              </p>
+              <a class="lien" href="activites.html#theatre">Découvrir l'atelier théâtre</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bloc">
+        <div class="conteneur">
+          <h2>Ce que nous proposons</h2>
+          <div class="grille">
+            <article class="carte">
+              <h3>Cours de théâtre</h3>
+              <p>Un atelier régulier pour travailler la voix, le corps et le jeu.</p>
+              <a class="lien" href="activites.html#theatre">Voir les cours</a>
+            </article>
+            <article class="carte">
+              <h3>Stages</h3>
+              <p>Des stages ponctuels pour explorer une technique ou un texte en peu de temps.</p>
+              <a class="lien" href="activites.html#stages">Voir les stages</a>
+            </article>
+            <article class="carte">
+              <h3>Chant</h3>
+              <p>Des cours particuliers pour progresser à votre rythme.</p>
+              <a class="lien" href="activites.html#chant">Voir les cours</a>
+            </article>
+            <article class="carte">
+              <h3>Éloquence</h3>
+              <p>Prendre la parole avec aisance, en public comme en réunion.</p>
+              <a class="lien" href="activites.html#eloquence">Voir les cours</a>
+            </article>
+            <article class="carte">
+              <h3>Bar Entre Deux</h3>
+              <p>Notre bar associatif, ouvert de 18h à 22h, pour se retrouver entre deux scènes.</p>
+              <a class="lien" href="entre-deux.html">Découvrir le bar</a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="pied">
+      <div class="conteneur">
+        <p>© <span id="annee"></span> Scènes Arts — association</p>
+        <p><a href="contact.html">Nous contacter</a></p>
       </div>
-    </div>
-  </section>
-</main>
-<footer class="pied">
-  <div class="conteneur">
-    <p>© <span id="annee"></span> Scènes Arts — association</p>
-    <p><a href="contact.html">Nous contacter</a></p>
-  </div>
-</footer>
-<script src="js/main.js"></script>
-</body>
+    </footer>
+    <script src="js/main.js"></script>
+  </body>
 </html>

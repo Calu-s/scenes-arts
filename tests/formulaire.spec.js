@@ -8,7 +8,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("les champs obligatoires sont indiqués dans le texte", async ({ page }) => {
-  for (const nom of ["Nom (obligatoire)", "Adresse e-mail (obligatoire)", "Message (obligatoire)"]) {
+  for (const nom of [
+    "Nom (obligatoire)",
+    "Adresse e-mail (obligatoire)",
+    "Message (obligatoire)",
+  ]) {
     await expect(page.getByLabel(nom)).toHaveAttribute("required", "");
   }
 });

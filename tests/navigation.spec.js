@@ -2,7 +2,14 @@
 import { test, expect } from "@playwright/test";
 import { PAGES } from "./pages.js";
 
-const LIENS_NAV = ["Accueil", "Créations", "Nos activités", "Nos artistes", "Entre Deux", "Contact"];
+const LIENS_NAV = [
+  "Accueil",
+  "Créations",
+  "Nos activités",
+  "Nos artistes",
+  "Entre Deux",
+  "Contact",
+];
 
 test.describe("mobile", () => {
   test.skip(({ viewport }) => viewport.width > 760, "menu replié seulement sous 760 px");
@@ -60,12 +67,21 @@ for (const javaScriptEnabled of [true, false]) {
 
     test("ancre : le titre n'est pas sous l'en-tête", async ({ page }) => {
       await page.goto("/activites.html#chant");
-      const basEntete = await page.locator(".entete").evaluate((e) => e.getBoundingClientRect().bottom);
-      const hautTitre = await page.locator("#chant h2").evaluate((e) => e.getBoundingClientRect().top);
+      const basEntete = await page
+        .locator(".entete")
+        .evaluate((e) => e.getBoundingClientRect().bottom);
+      const hautTitre = await page
+        .locator("#chant h2")
+        .evaluate((e) => e.getBoundingClientRect().top);
       expect(hautTitre).toBeGreaterThan(basEntete);
     });
 
-    test("Maj+Tab depuis le bas de page : aucun élément focalisé sous l'en-tête", async ({ page }) => {
+    test("Maj+Tab depuis le bas de page : aucun élément focalisé sous l'en-tête", async ({
+      page,
+      browserName,
+    }) => {
+      // Safari/WebKit saute les liens à la touche Tab par défaut : la séquence testée n'existe pas.
+      test.skip(browserName === "webkit", "Tab ignore les liens dans WebKit par défaut");
       await page.goto("/index.html");
       await page.locator(".pied a").last().focus();
       for (let i = 0; i < 25; i++) {
@@ -73,7 +89,8 @@ for (const javaScriptEnabled of [true, false]) {
         const etat = await page.evaluate(() => {
           const el = document.activeElement;
           const entete = document.querySelector(".entete");
-          if (!el || el === document.body || entete.contains(el) || el.classList.contains("skip")) return null;
+          if (!el || el === document.body || entete.contains(el) || el.classList.contains("skip"))
+            return null;
           return {
             element: el.outerHTML.slice(0, 60),
             haut: el.getBoundingClientRect().top,
