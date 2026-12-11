@@ -21,6 +21,13 @@
       const ouvert = nav.classList.toggle("ouvert");
       bouton.setAttribute("aria-expanded", String(ouvert));
     });
+    // Échap ferme le menu ouvert et rend le focus au bouton
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !nav.classList.contains("ouvert")) return;
+      nav.classList.remove("ouvert");
+      bouton.setAttribute("aria-expanded", "false");
+      bouton.focus();
+    });
   }
 
   /* ---------- 2. Formulaire de contact (sans envoi réel) ---------- */
@@ -211,6 +218,9 @@
 
   // Carte à jouer : se retourne au clic (sans animation)
   document.querySelectorAll("[data-carte-jeu]").forEach((carteJeu) => {
-    carteJeu.addEventListener("click", () => carteJeu.classList.toggle("retournee"));
+    carteJeu.addEventListener("click", () => {
+      const retournee = carteJeu.classList.toggle("retournee");
+      carteJeu.setAttribute("aria-pressed", String(retournee));
+    });
   });
 })();
