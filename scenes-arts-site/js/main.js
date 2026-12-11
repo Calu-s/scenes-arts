@@ -48,19 +48,25 @@
     const MODES = {
       theatre: {
         titre: "Le théâtre",
-        texte: "Improvisation, travail du texte, présence sur scène : chaque lundi, les projecteurs sont pour vous.",
-        lien: "activites.html#theatre", libelle: "Découvrir l'atelier théâtre"
+        texte:
+          "Improvisation, travail du texte, présence sur scène : chaque lundi, les projecteurs sont pour vous.",
+        lien: "activites.html#theatre",
+        libelle: "Découvrir l'atelier théâtre",
       },
       chant: {
         titre: "Le chant",
-        texte: "Respiration, technique vocale, interprétation : des cours particuliers pour trouver et épanouir votre voix.",
-        lien: "activites.html#chant", libelle: "Découvrir les cours de chant"
+        texte:
+          "Respiration, technique vocale, interprétation : des cours particuliers pour trouver et épanouir votre voix.",
+        lien: "activites.html#chant",
+        libelle: "Découvrir les cours de chant",
       },
       eloquence: {
         titre: "L'éloquence",
-        texte: "Structurer sa parole, apprivoiser le trac, convaincre : la prise de parole devient un plaisir.",
-        lien: "activites.html#eloquence", libelle: "Découvrir l'éloquence"
-      }
+        texte:
+          "Structurer sa parole, apprivoiser le trac, convaincre : la prise de parole devient un plaisir.",
+        lien: "activites.html#eloquence",
+        libelle: "Découvrir l'éloquence",
+      },
     };
     const onglets = [...plateau.querySelectorAll('[role="tab"]')];
     const panneau = plateau.querySelector('[role="tabpanel"]');
@@ -85,8 +91,13 @@
       o.addEventListener("click", () => choisir(o));
       o.addEventListener("keydown", (e) => {
         const n = onglets.length;
-        const cible = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
-        if (cible !== undefined) { e.preventDefault(); choisir(onglets[cible], true); }
+        const cible = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[
+          e.key
+        ];
+        if (cible !== undefined) {
+          e.preventDefault();
+          choisir(onglets[cible], true);
+        }
       });
     });
   }
@@ -160,9 +171,12 @@
       }
       const demain = new Date(maintenant);
       demain.setDate(demain.getDate() + 1);
-      const quand = p.debut.toDateString() === maintenant.toDateString() ? "aujourd'hui"
-        : p.debut.toDateString() === demain.toDateString() ? "demain"
-        : p.debut.toLocaleDateString("fr-FR", { weekday: "long" });
+      const quand =
+        p.debut.toDateString() === maintenant.toDateString()
+          ? "aujourd'hui"
+          : p.debut.toDateString() === demain.toDateString()
+            ? "demain"
+            : p.debut.toLocaleDateString("fr-FR", { weekday: "long" });
       statut.textContent = `Ouverture ${quand} à ${BAR.ouverture}h, dans ${duree(p.debut - maintenant)}`;
     }
     majBar();
@@ -189,7 +203,9 @@
       return false;
     }
     if (!majEvenement()) {
-      const id = setInterval(() => { if (majEvenement()) clearInterval(id); }, 1000);
+      const id = setInterval(() => {
+        if (majEvenement()) clearInterval(id);
+      }, 1000);
     }
   });
 
