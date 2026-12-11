@@ -1,7 +1,7 @@
 # Espace adhérents et administration — Conception
 
 **Date :** 2026-12-10 · **Statut :** validée le 2026-12-10 · **Projet :** site Scènes Arts
-**Contexte :** site statique HTML/CSS/JS vanilla (`scenes-arts-site/`), passage prévu à Eleventy (Phase 2), hébergement Netlify (D1), HelloAsso (D6), Brevo (D7). Règles du projet : `scenes-arts-site/claude.md`.
+**Contexte :** site statique HTML/CSS/JS vanilla (`scenes-arts-site/`), passage prévu à Eleventy (Phase 2), hébergement OVH (D1), construit et déployé par GitHub Actions, HelloAsso (D6), Brevo (D7). Règles du projet : `scenes-arts-site/claude.md`.
 
 ## 1. Intention
 
@@ -47,21 +47,21 @@ Les inscriptions arrivent par deux chemins : **HelloAsso** (paiement en ligne) e
 
 | Approche | Pour | Contre | Décision |
 |---|---|---|---|
-| **A. Supabase (comptes + base de données hébergés en UE) + site Netlify** | Rien à maintenir ; invitation par e-mail native ; droits d'accès appliqués par la base elle-même ; gratuit au départ | Règles d'accès à écrire avec soin ; dépendance à un prestataire ; pause du projet gratuit après 7 jours sans activité ; espaces connectés en JS | ✅ **Choisie par l'utilisateur** |
+| **A. Supabase (comptes + base de données hébergés en UE) + site statique (OVH)** | Rien à maintenir ; invitation par e-mail native ; droits d'accès appliqués par la base elle-même ; gratuit au départ | Règles d'accès à écrire avec soin ; dépendance à un prestataire ; pause du projet gratuit après 7 jours sans activité ; espaces connectés en JS | ✅ **Choisie par l'utilisateur** |
 | B. Serveur maison (Node.js + PostgreSQL) chez un hébergeur français | Contrôle total ; marche sans JS | Sécurité, mises à jour, sauvegardes et e-mails à la charge de bénévoles ; payant | Écartée |
 | C. Logiciel associatif (AssoConnect) ou WordPress + extensions | Fonctions déjà faites | Refaire tout le site ; perte de l'accessibilité et des tests ; payant ; trois sortes d'inscription difficiles à reproduire | Écartée |
 
 ## 5. Architecture
 
 ```
-Site Netlify (Eleventy)                 Supabase (région UE)
+Site OVH (Eleventy)                     Supabase (région UE)
 ├── pages publiques (statiques)  ◄────  lecture des événements publics à la construction
 ├── /espace/  (adhérent, JS)     ────►  Auth (comptes, invitations, mots de passe)
 └── /admin/   (responsable, JS)  ────►  Base PostgreSQL + règles d'accès (RLS)
                                         Fonctions serveur (Edge Functions) :
 HelloAsso ── notification ────────────►   • helloasso-notification
                                           • inviter-adherent
-Netlify ◄── « reconstruire » ────────────  • publier (déclenche la reconstruction)
+GitHub ◄── « reconstruire » ─────────────  • publier (déclenche la reconstruction)
 Brevo ◄── e-mails (SMTP) ─────────────────  invitations, réponses aux demandes
 ```
 
@@ -140,7 +140,7 @@ Nouvelle **Phase 11 — Espace adhérents et administration (V3)**, après la mi
 - Structure exacte des pages `/espace/` et `/admin/` (dans le respect de la direction artistique, Tâche 3.1).
 - Noms SQL exacts, index, fonctions de vérification des places.
 - Bibliothèque de tests des règles d'accès (pgTAP ou tests JS contre la base locale).
-- Mécanisme de la reconstruction nocturne (fonction planifiée Netlify ou GitHub Actions).
+- Mécanisme de la reconstruction nocturne (workflow planifié GitHub Actions).
 
 ## 13. Décisions prises par Claude (à vérifier par l'association)
 

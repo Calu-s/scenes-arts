@@ -6,7 +6,7 @@
 
 **Architecture :** on garde HTML/CSS/JS vanilla (règle de `claude.md`). On ajoute un outillage Node *de développement seulement* (lint + tests navigateur), une intégration continue GitHub, puis, si la décision D3 est validée, un générateur statique (Eleventy) pour supprimer la duplication d'en-tête et de pied de page. Aucun JavaScript n'est ajouté côté visiteur sans nécessité.
 
-**Pile technique :** HTML5, CSS3, JS vanilla · Node LTS (dev) · Playwright + @axe-core/playwright (tests) · html-validate, stylelint, Prettier (qualité) · GitHub Actions (CI) · hébergement statique (D1).
+**Pile technique :** HTML5, CSS3, JS vanilla · Node LTS (dev) · Playwright + @axe-core/playwright (tests) · html-validate, stylelint, Prettier (qualité) · GitHub Actions (CI) · hébergement OVH mutualisé, PHP disponible (D1).
 
 **Spécification :** `scenes-arts-site/claude.md` + audit d'accessibilité du 2026-12-10 (commit `1e11c0c`).
 
@@ -24,16 +24,16 @@ Les **numéros de phase** sont des identifiants stables : ils ne donnent pas l'o
 - Sécurité : aucun secret dans le dépôt ; validation des données côté serveur ; formulaires protégés.
 - Ne supprimer aucune fonctionnalité existante sans accord ; demander confirmation avant tout changement de structure ou de sécurité.
 - Une branche par tâche, fusion dans `main` uniquement si la CI est verte ; après la V1, chaque fusion est mise en ligne automatiquement (aperçu en ligne pour chaque Pull Request).
-- Tous les comptes du projet (domaine, GitHub, Netlify, HelloAsso, Brevo, Supabase) sont créés avec l'adresse de l'association et ont **au moins deux administrateurs** (Tâche 8.3).
+- Tous les comptes du projet (domaine, GitHub, OVH, HelloAsso, Brevo, Supabase) sont créés avec l'adresse de l'association et ont **au moins deux administrateurs** (Tâche 8.3).
 
 ## Décisions à prendre avant de commencer
 
 | # | Question | Options | Recommandation |
 |---|---|---|---|
-| D1 | Hébergement | GitHub Pages · Netlify · hébergeur avec PHP (OVH, o2switch) | **Netlify** (gratuit, HTTPS, formulaires intégrés, en-têtes de sécurité) |
-| D2 | Envoi du formulaire de contact | Netlify Forms · Formspree · script PHP maison | Suit D1 : **Netlify Forms** (pas de serveur à maintenir) |
+| D1 | Hébergement | GitHub Pages · Netlify · hébergeur avec PHP (OVH, o2switch) | ✅ **Décidé : OVH** (hébergement mutualisé avec PHP ; HTTPS Let's Encrypt inclus ; en-têtes de sécurité par `.htaccess`) |
+| D2 | Envoi du formulaire de contact | Netlify Forms · Formspree · script PHP maison | ✅ **Décidé : script PHP sur OVH** (`contact.php`, données gardées chez l'hébergeur, aucun service tiers) |
 | D3 | Supprimer la duplication en-tête/pied (6 copies) | Eleventy · garder du HTML pur | **Eleventy** : sorties HTML identiques, zéro JS ajouté côté visiteur |
-| D4 | Nom de domaine **et adresse e-mail** | ex. `scenes-arts.fr` + `contact@scenes-arts.fr` | À réserver par l'association (~10 €/an) ; e-mail chez le registraire ou un hébergeur de messagerie (Tâche 8.3) |
+| D4 | Nom de domaine **et adresse e-mail** | ex. `scenes-arts.fr` + `contact@scenes-arts.fr` | ✅ **Décidé : `scenes-arts.fr` (chez OVH) + `scenes.arts@gmail.com`** ; une adresse `@scenes-arts.fr` reste possible plus tard (offre e-mail OVH) |
 | D5 | Contenus manquants (12 « à compléter ») | — | Fiche à remplir par l'association (Tâche 1.2) |
 | D6 | Compte HelloAsso | Création par un·e responsable de l'association | **À créer** (gratuit) : formules d'adhésion et billetteries à paramétrer |
 | D7 | Service de lettre d'information | Brevo · Mailchimp · Buttondown | **Brevo** (entreprise française, offre gratuite, données en Europe) |
@@ -164,7 +164,7 @@ Aujourd'hui, sans JavaScript, le formulaire s'envoie en `GET` : nom, e-mail et m
 - [ ] **Étape 1 : tests qui échouent** :
   - `sans JS, aucune donnée dans l'adresse` (`javaScriptEnabled: false`) : remplir et envoyer → l'URL de la page obtenue ne contient ni `nom=`, ni `email=`, ni `message=` ;
   - le formulaire a `method="post"`.
-- [ ] **Étape 2 :** `method="post"` sur le formulaire. Tant que la Tâche 6.1 n'est pas faite : afficher au-dessus du formulaire « Le formulaire sera bientôt actif. En attendant, écrivez-nous à `contact@…` » et désactiver l'envoi (le « Merci » trompeur disparaît).
+- [ ] **Étape 2 :** `method="post"` sur le formulaire. Tant que la Tâche 6.1 n'est pas faite : afficher au-dessus du formulaire « Le formulaire sera bientôt actif. En attendant, écrivez-nous à `scenes.arts@gmail.com` » et désactiver l'envoi (le « Merci » trompeur disparaît).
 - [ ] **Étape 3 :** `npm test` → passe. Commit `fix(rgpd): formulaire de contact sans données dans l'adresse`.
 
 ---
@@ -193,7 +193,7 @@ Aujourd'hui, sans JavaScript, le formulaire s'envoie en `GET` : nom, e-mail et m
 **Fichiers :** `src/admin-contenus/config.yml` (Decap CMS), `src/_data/*.json` (textes, tarifs, horaires), `docs/guide-mise-a-jour.md`
 
 - [ ] **Étape 1 :** sortir les contenus choisis en D10 dans des fichiers de données (`tarifs.json`, `horaires.json`, textes d'accueil) ; captures de référence inchangées.
-- [ ] **Étape 2 :** Decap CMS à l'adresse `/admin-contenus/`, connexion par compte GitHub ou Netlify Identity ; chaque modification crée une Pull Request (relue, testée par la CI, puis publiée).
+- [ ] **Étape 2 :** Decap CMS à l'adresse `/admin-contenus/`, connexion par compte GitHub (petit relais OAuth en PHP sur OVH, car Netlify Identity n'est pas disponible) ; chaque modification crée une Pull Request (relue, testée par la CI, puis publiée).
 - [ ] **Étape 3 :** test : la page `/admin-contenus/` n'est pas indexée (`noindex`) et exige une connexion ; `npm test` → passe.
 - [ ] **Étape 4 :** `docs/guide-mise-a-jour.md` avec captures d'écran ; essai par un membre non technique. Commit `feat: édition des contenus par l'association`.
 
@@ -329,7 +329,7 @@ Polices hébergées localement (exigence RGPD) : traitées en Tâche 3.2.
 
 ### Tâche 6.1 : Envoi réel et protection
 
-**Fichiers :** `contact.html`, `js/main.js`, `tests/formulaire.spec.js`
+**Fichiers :** `contact.html`, `js/main.js`, `contact.php` (validation, champ piège, limite d'envois par adresse IP, envoi avec `mail()` depuis `ne-pas-repondre@scenes-arts.fr` vers `scenes.arts@gmail.com`, réponse JSON), `tests/formulaire.spec.js`
 
 - [ ] **Étape 1 : tests qui échouent** (requête réseau simulée avec `page.route`) :
   - réponse 200 → message de succès dans `.message-ok` (`role="status"`) et formulaire vidé ;
@@ -410,18 +410,18 @@ Aucune carte interactive chargée depuis un autre site : pas de traceur, pas de 
 
 ### Tâche 8.1 : Déploiement (selon D1)
 
-- [ ] **Étape 1 :** relier le dépôt GitHub à l'hébergeur : déploiement automatique de `main`, préversion pour chaque PR.
-- [ ] **Étape 2 :** domaine (D4) et HTTPS.
-- [ ] **Étape 3 :** en-têtes de sécurité : `Content-Security-Policy: default-src 'self'` (+ le service de formulaire), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`. Le script inline `document.documentElement.classList.add("js")` doit être autorisé par une empreinte (`sha256-…`) ou déplacé. Type `text/calendar; charset=utf-8` pour les fichiers `/agenda/*.ics` (Tâche 7.3).
+- [ ] **Étape 1 :** workflow GitHub Actions `deploiement.yml` : à chaque fusion dans `main`, lint + tests puis envoi des fichiers sur OVH en SFTP (identifiants dans les secrets GitHub). Pas de préversion automatique des PR chez OVH : la CI et les captures de référence en tiennent lieu.
+- [ ] **Étape 2 :** domaine `scenes-arts.fr` (D4) relié à l'hébergement OVH, certificat HTTPS gratuit activé, redirection `http` → `https` et `www` → domaine nu dans `.htaccess`.
+- [ ] **Étape 3 :** en-têtes de sécurité (dans `.htaccess`, `mod_headers`) : `Content-Security-Policy: default-src 'self'` (+ le service de formulaire), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`. Le script inline `document.documentElement.classList.add("js")` doit être autorisé par une empreinte (`sha256-…`) ou déplacé. Type `text/calendar; charset=utf-8` pour les fichiers `/agenda/*.ics` (Tâche 7.3).
 - [ ] **Étape 4 :** Lighthouse sur chaque page : **≥ 90** en Performance, **100** en Accessibilité, Bonnes pratiques et SEO.
 
 ### Tâche 8.3 : Comptes, accès, domaine et e-mails
 
 **Fichiers :** `docs/comptes-et-acces.md` (**aucun mot de passe** dedans)
 
-- [ ] **Étape 1 :** adresse de l'association (ex. `contact@scenes-arts.fr`, D4) ; **tous** les comptes du projet créés avec elle ; **au moins deux administrateurs** par compte ; gestionnaire de mots de passe partagé (Bitwarden, offre associations) ; double vérification activée partout où c'est possible.
+- [ ] **Étape 1 :** adresse de l'association `scenes.arts@gmail.com` (D4), double vérification activée et deux personnes ayant les moyens de récupération ; **tous** les comptes du projet créés avec elle ; **au moins deux administrateurs** par compte ; gestionnaire de mots de passe partagé (Bitwarden, offre associations) ; double vérification activée partout où c'est possible.
 - [ ] **Étape 2 :** `docs/comptes-et-acces.md` : pour chaque service, à quoi il sert, qui est administrateur, où est le mot de passe (nom de l'entrée dans le gestionnaire), coût, date de renouvellement (domaine).
-- [ ] **Étape 3 :** enregistrements DNS **SPF**, **DKIM** et **DMARC** pour le domaine (Brevo, Netlify Forms, Supabase Auth). Vérification : un e-mail de test obtient **10/10** sur mail-tester.com et arrive en boîte de réception chez Gmail, Outlook et Orange.
+- [ ] **Étape 3 :** enregistrements DNS **SPF**, **DKIM** et **DMARC** pour le domaine, qui sert d'expéditeur (`ne-pas-repondre@scenes-arts.fr` pour le formulaire PHP, Brevo, Supabase Auth) ; les réponses vont à `scenes.arts@gmail.com`. Gmail interdit d'envoyer « au nom de » `@gmail.com` depuis un autre service. Vérification : un e-mail de test obtient **10/10** sur mail-tester.com et arrive en boîte de réception chez Gmail, Outlook et Orange.
 - [ ] **Étape 4 :** renouvellement automatique du domaine activé ; rappel dans l'agenda de l'association.
 
 ### Tâche 8.4 : Surveillance et mesure d'audience (selon D11)
@@ -507,7 +507,7 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 
 **Spécification :** `docs/superpowers/specs/2026-12-10-espace-adherents-design.md` (validée le 2026-12-10). Elle fait foi : schéma de données (§6), droits d'accès (§7), parcours (§8), RGPD (§9) et décisions (§13).
 
-**Architecture :** Supabase (région UE : comptes, PostgreSQL, règles d'accès RLS, fonctions serveur) + site Eleventy sur Netlify. Le site public reste statique ; `/espace/` et `/admin/` utilisent `supabase-js`.
+**Architecture :** Supabase (région UE : comptes, PostgreSQL, règles d'accès RLS, fonctions serveur) + site Eleventy hébergé chez OVH, construit et envoyé par GitHub Actions. Le site public reste statique ; `/espace/` et `/admin/` utilisent `supabase-js`.
 
 **Prérequis :** Phases 2 (Eleventy), 7 (événements), 8 (mise en ligne) et 10.2 (HelloAsso) terminées ; décision D9 ; **complément de la spécification sur les mineurs (§14) validé par l'association**.
 
@@ -564,7 +564,7 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 **Interfaces :**
 - `src/_data/evenements.js` renvoie, à la construction, le **même format** que `evenements.json` (Tâche 7.1) : Agenda, `.ics` et JSON-LD ne changent pas.
 
-- [ ] Tests qui échouent : un responsable crée un événement avec `public_le` futur → invisible du public, visible des adhérents actifs ; « Publier » déclenche le *build hook* Netlify (appel simulé) ; un adhérent n'accède pas à `/admin/` ; formulaire d'événement accessible (axe, clavier).
+- [ ] Tests qui échouent : un responsable crée un événement avec `public_le` futur → invisible du public, visible des adhérents actifs ; « Publier » déclenche le workflow de déploiement GitHub Actions (`repository_dispatch`, appel simulé) ; un adhérent n'accède pas à `/admin/` ; formulaire d'événement accessible (axe, clavier).
 - [ ] Implémenter ; reconstruction nocturne (rend publiques les informations arrivées à date et empêche la mise en pause de Supabase gratuit).
 - [ ] Commit `feat(admin): événements et publication`.
 
@@ -625,7 +625,7 @@ Choix : **liens vers les pages HelloAsso** plutôt que des formulaires intégré
 - [ ] **Test de restauration** : restaurer la dernière sauvegarde dans le projet d'essai et vérifier le nombre de profils et d'inscriptions ; procédure écrite dans `docs/guide-admin.md` ; à refaire une fois par an (Phase 9).
 
 **Environnements :**
-- [ ] Deux projets Supabase : **essai** (aperçus des Pull Requests, tests) et **production** (site en ligne). Les clés de production n'existent que dans les réglages Netlify de `main` et dans les secrets Supabase de production.
+- [ ] Deux projets Supabase : **essai** (aperçus des Pull Requests, tests) et **production** (site en ligne). Les clés de production n'existent que dans les secrets GitHub de l'environnement `production` et dans les secrets Supabase de production.
 - [ ] Commit `feat: mineurs, sauvegardes chiffrées et environnements séparés`.
 
 ---
