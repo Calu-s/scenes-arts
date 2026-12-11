@@ -16,5 +16,6 @@ export default defineConfig({
   projects: [
     { name: "ordinateur", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 } } },
+    { name: "iphone", use: { ...devices["iPhone 13"] } }, // moteur WebKit = Safari
   ],
 });

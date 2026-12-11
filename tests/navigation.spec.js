@@ -65,7 +65,9 @@ for (const javaScriptEnabled of [true, false]) {
       expect(hautTitre).toBeGreaterThan(basEntete);
     });
 
-    test("Maj+Tab depuis le bas de page : aucun élément focalisé sous l'en-tête", async ({ page }) => {
+    test("Maj+Tab depuis le bas de page : aucun élément focalisé sous l'en-tête", async ({ page, browserName }) => {
+      // Safari/WebKit saute les liens à la touche Tab par défaut : la séquence testée n'existe pas.
+      test.skip(browserName === "webkit", "Tab ignore les liens dans WebKit par défaut");
       await page.goto("/index.html");
       await page.locator(".pied a").last().focus();
       for (let i = 0; i < 25; i++) {
