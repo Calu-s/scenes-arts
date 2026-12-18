@@ -547,30 +547,86 @@ table.horaires th {
   color: var(--rouge);
 }
 .bar {
+  position: relative;
+  overflow: hidden;
   border-radius: 6px;
   padding: clamp(3rem, 8vw, 5rem) 1.5rem;
   text-align: center;
-  background: var(--noir);
+  /* Halo rouge derrière l'enseigne, comme un mur éclairé par le néon */
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 38%,
+    color-mix(in sRGB, var(--rouge) 22%, var(--noir)),
+    var(--noir) 70%
+  );
   color: var(--blanc);
   border-top: 6px solid var(--rouge);
 }
+/* Enseigne néon : tube clair au centre, lueur autour (couleurs de :root uniquement) */
 .neon {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 600;
   font-size: clamp(3.2rem, 11vw, 7rem);
-  line-height: 1;
+  line-height: 1.1;
   color: var(--blanc);
+  text-shadow:
+    0 0 2px var(--blanc),
+    0 0 10px color-mix(in sRGB, var(--blanc) 70%, transparent),
+    0 0 26px color-mix(in sRGB, var(--blanc) 35%, transparent);
 }
 .neon span:last-child {
-  color: var(--rouge);
+  display: inline-block;
+  color: color-mix(in sRGB, var(--rouge) 88%, var(--blanc));
+  text-shadow:
+    0 0 2px var(--blanc),
+    0 0 8px var(--rouge),
+    0 0 22px var(--rouge),
+    0 0 48px color-mix(in sRGB, var(--rouge) 70%, transparent);
+  animation: neon-allumage 2.4s steps(1, end) 0.3s both;
+}
+/* Tube rouge sous l'enseigne */
+.neon::after {
+  content: "";
+  display: block;
+  width: min(70%, 26rem);
+  height: 4px;
+  margin: 1.4rem auto 0;
+  border-radius: 4px;
+  background: color-mix(in sRGB, var(--rouge) 88%, var(--blanc));
+  box-shadow:
+    0 0 6px var(--rouge),
+    0 0 18px var(--rouge);
+}
+/* « Deux » grésille puis s'allume, une seule fois */
+@keyframes neon-allumage {
+  0%,
+  8%,
+  14%,
+  30%,
+  36% {
+    opacity: 0.25;
+    text-shadow: none;
+  }
+  4%,
+  11%,
+  20%,
+  33%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon span:last-child {
+    animation: none;
+  }
 }
 .bar-horaires {
-  margin: 1.2rem 0 1.4rem;
+  margin: 1.4rem 0;
   color: var(--gris-sur-noir);
   font-size: 1.15rem;
 }
+/* Panneau « Ouvert » : allumé en rouge pendant l'ouverture, tube éteint sinon */
 .panneau-ouvert {
   display: inline-flex;
   align-items: center;
@@ -585,11 +641,17 @@ table.horaires th {
 }
 .panneau-ouvert.ouvert {
   color: var(--blanc);
-  background: var(--rouge);
-  border-color: var(--rouge);
+  border-color: color-mix(in sRGB, var(--rouge) 88%, var(--blanc));
+  background: color-mix(in sRGB, var(--rouge) 25%, var(--noir));
+  text-shadow: 0 0 8px var(--rouge);
+  box-shadow:
+    0 0 8px var(--rouge),
+    0 0 22px color-mix(in sRGB, var(--rouge) 60%, transparent),
+    inset 0 0 10px color-mix(in sRGB, var(--rouge) 60%, transparent);
 }
 .panneau-ouvert.ferme {
-  color: var(--blanc);
+  color: var(--gris-sur-noir);
+  border-color: var(--separateur-sombre);
 }
 .bar-statut {
   margin: 0.9rem 0 0;
