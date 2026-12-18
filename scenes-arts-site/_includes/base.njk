@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ titre }} | Scènes Arts</title>
+    {%- if description %}
+    <meta name="description" content="{{ description }}" />
+    {%- endif %}
+    {%- if robots %}
+    <meta name="robots" content="{{ robots }}" />
+    {%- endif %}
+    <link rel="stylesheet" href="{{ racine }}css/style.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <header class="entete">
+      <div class="conteneur">
+        <a class="logo" href="{{ racine }}index.html">
+          <img src="{{ racine }}images/logo-scenes-arts.png" alt="Scènes Arts, accueil" width="170" height="48" />
+        </a>
+        <button type="button" class="menu-bouton" aria-expanded="false" aria-controls="navigation">
+          Menu
+        </button>
+        <nav class="navigation" id="navigation" aria-label="Navigation principale">
+          <ul>
+            {%- for lien in navigation %}
+            <li><a href="{{ racine }}{{ lien.fichier }}"{% if page.url == "/" + lien.fichier %} aria-current="page"{% endif %}>{{ lien.nom }}</a></li>
+            {%- endfor %}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu">
+{{ content | safe }}
+    </main>
+    <footer class="pied">
+      <div class="conteneur">
+        <p>© <span id="annee"></span> Scènes Arts — association</p>
+        <p><a href="{{ racine }}contact.html">Nous contacter</a></p>
+      </div>
+    </footer>
+    <script src="{{ racine }}js/main.js"></script>
+  </body>
+</html>

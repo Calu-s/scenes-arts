@@ -120,6 +120,12 @@ select:focus-visible,
   color: var(--rouge);
 }
 
+.logo img {
+  display: block;
+  background: var(--blanc);
+  border-radius: 4px;
+}
+
 .menu-bouton {
   display: none;
   background: none;
@@ -495,6 +501,19 @@ table.horaires th {
   aspect-ratio: 16 / 10;
   border-radius: 0;
   align-items: flex-start;
+}
+.fiche-creation img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Maquette : contenus encore manquants, à supprimer avant la mise en ligne (tâche 1.2) */
+.a-completer {
+  outline: 2px dashed var(--rouge);
+  outline-offset: 2px;
+  padding: 0.5rem 0.75rem;
+  font-style: italic;
 }
 .etiquette {
   display: inline-block;

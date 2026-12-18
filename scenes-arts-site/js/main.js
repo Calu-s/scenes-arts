@@ -145,7 +145,7 @@
 
   /* ---------- 6. Entre Deux : bar associatif, soirées, carte à jouer ---------- */
   // Horaires du bar. jours : 0 = dimanche, 1 = lundi … 6 = samedi.
-  const BAR = { ouverture: 18, fermeture: 22, jours: [0, 1, 2, 3, 4, 5, 6] };
+  const BAR = { ouverture: 18, fermeture: 22, jours: [2, 3, 4] };
 
   const bar = document.querySelector("[data-bar]");
   if (bar) {

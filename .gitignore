@@ -3,3 +3,4 @@ test-results/
 playwright-report/
 .superpowers/
 .lighthouseci/
+_site/

@@ -1,68 +1,69 @@
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Créations | Scènes Arts</title>
-    <meta name="description" content="Les spectacles et créations de l'association Scènes Arts." />
-    <link rel="stylesheet" href="css/style.css" />
-    <script>
-      document.documentElement.classList.add("js");
-    </script>
-  </head>
-  <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
-    <header class="entete">
-      <div class="conteneur">
-        <a class="logo" href="index.html">Scènes <span>Arts</span></a>
-        <button type="button" class="menu-bouton" aria-expanded="false" aria-controls="navigation">
-          Menu
-        </button>
-        <nav class="navigation" id="navigation" aria-label="Navigation principale">
-          <ul>
-            <li><a href="index.html">Accueil</a></li>
-            <li><a href="creations.html" aria-current="page">Créations</a></li>
-            <li><a href="activites.html">Nos activités</a></li>
-            <li><a href="artistes.html">Nos artistes</a></li>
-            <li><a href="entre-deux.html">Entre Deux</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-    <main id="contenu">
-      <div class="titre-page">
-        <div class="conteneur">
-          <h1>Créations</h1>
-          <p>Les spectacles montés par les membres de l'association.</p>
-        </div>
-      </div>
+---
+titre: "Créations"
+description: "Les spectacles et créations de l'association Scènes Arts."
+---
 
-      <section class="bloc">
-        <div class="conteneur grille">
-          <article class="carte fiche-creation">
-            <div class="vignette"><span class="etiquette">Spectacle à venir</span></div>
-            <div class="fiche-corps">
-              <h2>Titre du spectacle</h2>
-              <p>Description courte de la pièce, de l'année et de l'équipe. À compléter.</p>
-            </div>
-          </article>
-          <article class="carte fiche-creation">
-            <div class="vignette"><span class="etiquette">Atelier</span></div>
-            <div class="fiche-corps">
-              <h2>Titre de la création</h2>
-              <p>Description courte. À compléter.</p>
-            </div>
-          </article>
-        </div>
-      </section>
-    </main>
-    <footer class="pied">
-      <div class="conteneur">
-        <p>© <span id="annee"></span> Scènes Arts — association</p>
-        <p><a href="contact.html">Nous contacter</a></p>
+<div class="titre-page">
+  <div class="conteneur">
+    <h1>Créations</h1>
+    <p>
+      Scènes-Arts produit des spectacles originaux, mais soutient également des artistes dans leur
+      pratique. Nous vous accompagnons lors de vos premiers pas sur scène.
+    </p>
+  </div>
+</div>
+
+<section class="bloc">
+  <div class="conteneur grille">
+    <article class="carte fiche-creation">
+      <img
+        src="images/logo-scenes-arts-creation.png"
+        width="588"
+        height="330"
+        alt="Logo du spectacle SAM, une création Scènes-Arts"
+      />
+      <div class="fiche-corps">
+        <p><span class="etiquette">Création Scènes-Arts</span></p>
+        <h2>SAM</h2>
+        <p>
+          Un texte de Sylvain Nova. Mise en scène : Nicolas Sentier, assistée de Mylène Colliaux.
+          Avec Sylvain Nova et, en alternance, Paul Bensmail ou Jules Lambert.
+        </p>
+        <p>
+          Hugo débarque dans le cabinet de Nicolas, l'un des meilleurs psychiatres de Paris. Le
+          jeune homme entend des voix mais il n'est pas schizophrène, il le sait, il le sent ! Il
+          peut aussi voir des ombres et distinguer des personnes qui ne sont pas vraiment là… Ils se
+          posent tous deux beaucoup de questions. Quelqu'un va s'inviter dans ce huis clos pour les
+          aider à trouver des réponses.
+        </p>
+        <p class="a-completer">
+          Année de création, dates des prochaines représentations, photos du spectacle : à
+          compléter.
+        </p>
       </div>
-    </footer>
-    <script src="js/main.js"></script>
-  </body>
-</html>
+    </article>
+    <article class="carte fiche-creation">
+      <img
+        src="images/logo-scenes-arts-creation.png"
+        width="588"
+        height="330"
+        alt="Logo de Scènes-Arts"
+      />
+      <div class="fiche-corps">
+        <p><span class="etiquette">Création Scènes-Arts</span></p>
+        <h2>BERNACLE</h2>
+        <p>
+          Un texte de Sylvain Nova. Mise en scène : Bernacle et sum, assistée de Mylène Colliaux,
+          Lor. Avec Sylvain Nova, Jules Lambert, Denise le gentille dame et Jesus.
+        </p>
+        <p>
+          Bernacle et Sum sont deux Congolais qui se battent pour gagner le droit de vivre en
+          France. Témoignage poignant sur la vie des migrants dans la France du RN. Comment vont
+          s'en sortir nos deux héros ? Sûrement renvoyés par l'aéroport de Roissy, terminal C,
+          direction Bamako.
+        </p>
+        <p>Création 2025, à retrouver tous les jours sur YouTube.</p>
+      </div>
+    </article>
+  </div>
+</section>

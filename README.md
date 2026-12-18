@@ -6,7 +6,9 @@ Site statique : HTML5, CSS3 et JavaScript vanilla, sans dépendance côté visit
 ## Structure
 
 ```
-scenes-arts-site/     le site publié (pages HTML, css/, js/)
+scenes-arts-site/     les sources du site (pages, css/, js/, images/)
+  _includes/base.njk  en-tête et pied de page communs à toutes les pages
+_site/                le site généré par `npm run build` (Eleventy) : c'est lui qu'on met en ligne
   claude.md           règles du projet (couleurs, accessibilité, sécurité)
 tests/                tests automatiques Playwright
 scripts/              scripts de vérification du code
@@ -30,7 +32,8 @@ npx playwright install chromium
 
 | Commande | Rôle |
 |---|---|
-| `npm run serve` | Sert le site sur http://localhost:8765 |
+| `npm run build` | Génère le site dans `_site/` |
+| `npm run serve` | Génère et sert le site sur http://localhost:8765 |
 | `npm run lint` | Vérifie le HTML, le CSS et l'absence de couleurs en dur |
 | `npm test` | Lance les tests navigateur (accessibilité, navigation, formulaire) |
 | `npm run format` | Met en forme le code avec Prettier |

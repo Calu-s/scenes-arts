@@ -1,12 +1,11 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "scenes-arts-site",
+      "staticDistDir": "_site",
       "url": [
         "http://localhost/index.html",
         "http://localhost/creations.html",
         "http://localhost/activites.html",
-        "http://localhost/artistes.html",
         "http://localhost/entre-deux.html",
         "http://localhost/contact.html"
       ],

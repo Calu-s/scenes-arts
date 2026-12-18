@@ -3,7 +3,6 @@ export const PAGES = [
   "index.html",
   "creations.html",
   "activites.html",
-  "artistes.html",
   "entre-deux.html",
   "contact.html",
 ];

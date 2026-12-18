@@ -2,14 +2,7 @@
 import { test, expect } from "@playwright/test";
 import { PAGES } from "./pages.js";
 
-const LIENS_NAV = [
-  "Accueil",
-  "Créations",
-  "Nos activités",
-  "Nos artistes",
-  "Entre Deux",
-  "Contact",
-];
+const LIENS_NAV = ["Accueil", "Créations", "Nos activités", "Entre Deux", "Contact"];
 
 test.describe("mobile", () => {
   test.skip(({ viewport }) => viewport.width > 760, "menu replié seulement sous 760 px");
@@ -45,7 +38,7 @@ test.describe("mobile", () => {
 test.describe("sans JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("navigation sans JS : les 6 liens sont visibles", async ({ page }) => {
+  test("navigation sans JS : les 5 liens sont visibles", async ({ page }) => {
     await page.goto("/index.html");
     const nav = page.getByRole("navigation", { name: "Navigation principale" });
     for (const nom of LIENS_NAV) {
